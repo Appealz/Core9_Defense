@@ -95,6 +95,31 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
         return await _completionSource.Task;
     }
 
+    public bool HasValidAutomaticPlacement(
+        CoreSlotPatternData pattern,
+        IReadOnlyList<CoreSlotEffect> effects)
+    {
+        return !_isSelecting &&
+            CoreSlotAutomaticPlacement.TryGetTargetSlots(
+                _coreManager,
+                pattern,
+                effects,
+                _candidateSlots);
+    }
+
+    public UniTask<bool> ApplyAutomaticallyAsync(
+        CoreSlotPatternData pattern,
+        IReadOnlyList<CoreSlotEffect> effects)
+    {
+        bool isApplied = !_isSelecting &&
+            CoreSlotAutomaticPlacement.TryApply(
+                _coreManager,
+                pattern,
+                effects,
+                _candidateSlots);
+        return UniTask.FromResult(isApplied);
+    }
+
     private void HandlePress(InputAction.CallbackContext context)
     {
         if (!_isSelecting || _gameStateManager.CurrentState != GameState.CoreSlotSelection)
@@ -370,5 +395,90 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
 
         _pressAction.performed -= HandlePress;
         _pressAction.Dispose();
+    }
+}
+
+public static class CoreSlotAutomaticPlacement
+{
+    private static readonly int[] SingleSlotPriority =
+    {
+        5, 6, 4, 8, 2, 1, 3, 7, 9
+    };
+
+    public static bool TryGetTargetSlots(
+        CoreManager coreManager,
+        CoreSlotPatternData pattern,
+        IReadOnlyList<CoreSlotEffect> effects,
+        List<int> results)
+    {
+        results.Clear();
+
+        if (coreManager == null || pattern == null || effects == null || effects.Count == 0)
+            return false;
+
+        int cellCount = pattern.Cells.Count;
+
+        if (cellCount == 1)
+            return TryGetSingleSlotTarget(coreManager, pattern, effects, results);
+
+        if (cellCount != 3 && cellCount != 5)
+            return false;
+
+        if (!pattern.TryGetSlotNumbers(5, CoreBoard.GridSize, results) ||
+            results.Count != cellCount)
+        {
+            results.Clear();
+            return false;
+        }
+
+        var slotNumberBuffer = new int[1];
+
+        for (int i = results.Count - 1; i >= 0; i--)
+        {
+            slotNumberBuffer[0] = results[i];
+
+            if (!coreManager.CanAddSlotEffects(slotNumberBuffer, effects))
+                results.RemoveAt(i);
+        }
+
+        return results.Count > 0;
+    }
+
+    public static bool TryApply(
+        CoreManager coreManager,
+        CoreSlotPatternData pattern,
+        IReadOnlyList<CoreSlotEffect> effects,
+        List<int> results)
+    {
+        return TryGetTargetSlots(coreManager, pattern, effects, results) &&
+            coreManager.TryAddSlotEffects(results, effects);
+    }
+
+    private static bool TryGetSingleSlotTarget(
+        CoreManager coreManager,
+        CoreSlotPatternData pattern,
+        IReadOnlyList<CoreSlotEffect> effects,
+        List<int> results)
+    {
+        if (pattern.Cells[0] != Vector2Int.zero)
+            return false;
+
+        for (int i = 0; i < SingleSlotPriority.Length; i++)
+        {
+            int slotNumber = SingleSlotPriority[i];
+
+            if (!coreManager.TryGetSlotEffects(slotNumber, out IReadOnlyList<CoreSlotEffect> existingEffects) ||
+                existingEffects.Count > 0 ||
+                !pattern.TryGetSlotNumbers(slotNumber, CoreBoard.GridSize, results) ||
+                !coreManager.CanAddSlotEffects(results, effects))
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        results.Clear();
+        return false;
     }
 }

@@ -2,6 +2,9 @@ using UnityEngine;
 
 public abstract class CoreSlotEffectDefinition : ScriptableObject
 {
+    [Header("Identity")]
+    [SerializeField] private string _slotEffectId;
+
     [Header("Stacking")]
     [Tooltip("Effects with the same id share the per-slot stack limit.")]
     [SerializeField] private string _effectId;
@@ -10,6 +13,8 @@ public abstract class CoreSlotEffectDefinition : ScriptableObject
     [Header("Visualization")]
     [SerializeField] private Color _slotColor = Color.white;
     [SerializeField] private int _visualPriority;
+
+    public string SlotEffectId => _slotEffectId;
 
     public CoreSlotEffect CreateEffect()
     {

@@ -12,14 +12,18 @@ public class RewardSelectionView : MonoBehaviour
     public event Action<RewardData> RewardSelected;
 
     private readonly List<RewardCardView> _cards = new();
+    private int _currentSelection;
+    private int _totalSelections;
+    private int _remainingSeconds;
 
     public void Show(IReadOnlyList<RewardData> rewards, int currentSelection, int totalSelections)
     {
         gameObject.SetActive(true);
         EnsureCardCount(rewards.Count);
 
-        if (_selectionProgressText != null)
-            _selectionProgressText.text = $"Reward Selection {currentSelection} / {totalSelections}";
+        _currentSelection = currentSelection;
+        _totalSelections = totalSelections;
+        RefreshProgressText();
 
         for (int i = 0; i < _cards.Count; i++)
         {
@@ -34,6 +38,12 @@ public class RewardSelectionView : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    public void SetCountdown(int remainingSeconds)
+    {
+        _remainingSeconds = Mathf.Max(0, remainingSeconds);
+        RefreshProgressText();
     }
 
     private void EnsureCardCount(int count)
@@ -52,6 +62,16 @@ public class RewardSelectionView : MonoBehaviour
             card.SetInteractable(false);
 
         RewardSelected?.Invoke(rewardData);
+    }
+
+    private void RefreshProgressText()
+    {
+        if (_selectionProgressText == null)
+            return;
+
+        _selectionProgressText.text =
+            $"Reward Selection {_currentSelection} / {_totalSelections}\n" +
+            $"Time Left: {_remainingSeconds}s";
     }
 
     private void OnDestroy()

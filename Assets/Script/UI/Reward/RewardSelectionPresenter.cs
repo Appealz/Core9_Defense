@@ -18,6 +18,8 @@ public class RewardSelectionPresenter : IDisposable
 
         _gameStateManager.StateChanged += OnStateChanged;
         _gameManager.RewardChoicesChanged += OnRewardChoicesChanged;
+        _gameManager.RewardSelectionTimeChanged += OnRewardSelectionTimeChanged;
+        _gameManager.RewardSelectionCommitted += OnRewardSelectionCommitted;
         _view.RewardSelected += OnRewardSelected;
 
         _view.Hide();
@@ -35,11 +37,21 @@ public class RewardSelectionPresenter : IDisposable
         int totalSelections)
     {
         _view.Show(rewards, currentSelection, totalSelections);
+        _view.SetCountdown(_gameManager.RewardSelectionRemainingSeconds);
+    }
+
+    private void OnRewardSelectionTimeChanged(int remainingSeconds)
+    {
+        _view.SetCountdown(remainingSeconds);
+    }
+
+    private void OnRewardSelectionCommitted(RewardData rewardData, bool automatically)
+    {
+        _view.Hide();
     }
 
     private void OnRewardSelected(RewardData rewardData)
     {
-        _view.Hide();
         _gameManager.SelectRewardAsync(rewardData).Forget();
     }
 
@@ -47,6 +59,8 @@ public class RewardSelectionPresenter : IDisposable
     {
         _gameStateManager.StateChanged -= OnStateChanged;
         _gameManager.RewardChoicesChanged -= OnRewardChoicesChanged;
+        _gameManager.RewardSelectionTimeChanged -= OnRewardSelectionTimeChanged;
+        _gameManager.RewardSelectionCommitted -= OnRewardSelectionCommitted;
         _view.RewardSelected -= OnRewardSelected;
     }
 }

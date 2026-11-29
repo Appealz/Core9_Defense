@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bcde33cd237de243902bf6f92d3bf96, type: 3}
   m_Name: RapidTowerReward
   m_EditorClassIdentifier: Assembly-CSharp::RewardData
+  _rewardId: RapidTowerReward
   _rewardName: Rapid Tower
   _description: Place a new Rapid Tower.
   _icon: {fileID: 9098142356674041305, guid: 96430dabf8148694dbe5dd71acd649c5, type: 3}

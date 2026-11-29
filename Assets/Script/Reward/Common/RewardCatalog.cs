@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "RewardCatalog", menuName = "Core9/Catalogs/Reward Catalog")]
@@ -13,12 +14,21 @@ public sealed class RewardCatalog : ScriptableObject
     public bool TryValidate(out string error)
     {
         var registered = new HashSet<RewardData>();
+        var registeredIds = new HashSet<string>(StringComparer.Ordinal);
 
         for (int i = 0; i < _rewards.Count; i++)
         {
-            if (_rewards[i] == null || !registered.Add(_rewards[i]))
+            RewardData reward = _rewards[i];
+
+            if (reward == null || !registered.Add(reward))
             {
                 error = $"Reward catalog entry {i} is null or duplicated.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(reward.RewardId) || !registeredIds.Add(reward.RewardId))
+            {
+                error = $"Reward catalog entry {i} has a missing or duplicated RewardId.";
                 return false;
             }
         }

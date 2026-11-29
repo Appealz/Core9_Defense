@@ -16,6 +16,7 @@ public class GameManager : IUpdatable, IDisposable
     private readonly PlayerProgression _playerProgression;
     private readonly TowerManager _towerManager;
     private readonly PreparationAutoSkipSetting _preparationAutoSkipSetting;
+    private readonly RewardSelectionCountdown _rewardSelectionCountdown = new();
 
     private CancellationTokenSource _waveCancellationSource;
     private int _waveRunVersion;
@@ -28,10 +29,13 @@ public class GameManager : IUpdatable, IDisposable
 
     public event Action<int> RearrangementTimeChanged;
     public event Action<IReadOnlyList<RewardData>, int, int> RewardChoicesChanged;
+    public event Action<int> RewardSelectionTimeChanged;
+    public event Action<RewardData, bool> RewardSelectionCommitted;
     public event Action<int> WaveNumberChanged;
 
     public int CurrentWaveNumber => _currentWaveNumber;
     public int RearrangementRemainingSeconds => Mathf.CeilToInt(_rearrangementTimeRemaining);
+    public int RewardSelectionRemainingSeconds => _rewardSelectionCountdown.RemainingSeconds;
 
     public GameManager(
         GameStateManager gameStateManager,
@@ -53,6 +57,7 @@ public class GameManager : IUpdatable, IDisposable
         _playerProgression = playerProgression ?? throw new ArgumentNullException(nameof(playerProgression));
         _towerManager = towerManager ?? throw new ArgumentNullException(nameof(towerManager));
         _preparationAutoSkipSetting = preparationAutoSkipSetting ?? new PreparationAutoSkipSetting();
+        _gameStateManager.StateChanged += OnGameStateChanged;
     }
 
     public void StartGame()
@@ -86,38 +91,44 @@ public class GameManager : IUpdatable, IDisposable
 
     public async UniTask SelectRewardAsync(RewardData rewardData)
     {
+        await SelectRewardAsync(rewardData, false);
+    }
+
+    public async UniTask SelectRewardAsync(RewardData rewardData, bool automatically)
+    {
         if (_gameStateManager.CurrentState != GameState.RewardSelection || _isRewardApplying)
             return;
 
         _isRewardApplying = true;
+        _rewardSelectionCountdown.Cancel();
+        RewardSelectionCommitted?.Invoke(rewardData, automatically);
 
         try
         {
-            bool isApplied = await _rewardSelectionManager.ApplyAsync(rewardData);
+            bool isApplied = await _rewardSelectionManager.ApplyAsync(rewardData, automatically);
 
             if (!isApplied)
             {
-                PublishCurrentChoices();
+                if (automatically)
+                    CompleteFailedAutomaticSelection(rewardData, null);
+                else
+                    PublishCurrentChoices();
                 return;
             }
 
-            _playerProgression.TryConsumeReward();
-            _rewardBatchProcessed++;
-
-            if (_gameStateManager.CurrentState == GameState.GameOver)
-                return;
-
-            if (_playerProgression.PendingRewardCount > 0)
-                ShowNextRewardSelection();
-            else
-                CompletePostWave();
+            CompleteRewardSelection();
         }
         catch (Exception exception)
         {
-            Debug.LogException(exception);
+            if (automatically)
+                CompleteFailedAutomaticSelection(rewardData, exception);
+            else
+            {
+                Debug.LogException(exception);
 
-            if (_gameStateManager.CurrentState != GameState.GameOver)
-                PublishCurrentChoices();
+                if (_gameStateManager.CurrentState != GameState.GameOver)
+                    PublishCurrentChoices();
+            }
         }
         finally
         {
@@ -159,10 +170,18 @@ public class GameManager : IUpdatable, IDisposable
     public void Dispose()
     {
         CancelCurrentWave();
+        _rewardSelectionCountdown.Cancel();
+        _gameStateManager.StateChanged -= OnGameStateChanged;
     }
 
     public void Update(float _)
     {
+        if (_gameStateManager.CurrentState == GameState.RewardSelection)
+        {
+            UpdateRewardSelection(Time.unscaledDeltaTime);
+            return;
+        }
+
         if (_gameStateManager.CurrentState != GameState.Rearrangement || Time.timeScale <= 0f)
             return;
 
@@ -254,6 +273,7 @@ public class GameManager : IUpdatable, IDisposable
         if (_gameStateManager.CurrentState != GameState.RewardSelection)
             _gameStateManager.ChangeState(GameState.RewardSelection);
 
+        StartRewardSelectionCountdown();
         RewardChoicesChanged?.Invoke(choices, _rewardBatchProcessed + 1, _rewardBatchTotal);
     }
 
@@ -262,6 +282,7 @@ public class GameManager : IUpdatable, IDisposable
         if (_gameStateManager.CurrentState != GameState.RewardSelection)
             _gameStateManager.ChangeState(GameState.RewardSelection);
 
+        StartRewardSelectionCountdown();
         RewardChoicesChanged?.Invoke(
             _rewardSelectionManager.CurrentChoices,
             _rewardBatchProcessed + 1,
@@ -283,5 +304,108 @@ public class GameManager : IUpdatable, IDisposable
         }
 
         BeginRearrangement();
+    }
+
+    private void StartRewardSelectionCountdown()
+    {
+        _rewardSelectionCountdown.Start(_rewardSelectionManager.SelectionTimeoutSeconds);
+        RewardSelectionTimeChanged?.Invoke(_rewardSelectionCountdown.RemainingSeconds);
+    }
+
+    private void UpdateRewardSelection(float unscaledDeltaTime)
+    {
+        int previousSeconds = _rewardSelectionCountdown.RemainingSeconds;
+        bool expired = _rewardSelectionCountdown.Tick(unscaledDeltaTime);
+        int remainingSeconds = _rewardSelectionCountdown.RemainingSeconds;
+
+        if (previousSeconds != remainingSeconds)
+            RewardSelectionTimeChanged?.Invoke(remainingSeconds);
+
+        if (!expired ||
+            _gameStateManager.CurrentState != GameState.RewardSelection ||
+            _isRewardApplying)
+        {
+            return;
+        }
+
+        if (_rewardSelectionManager.TryGetAutomaticChoice(out RewardData rewardData))
+        {
+            SelectRewardAsync(rewardData, true).Forget();
+            return;
+        }
+
+        Debug.LogWarning("Reward selection timed out without an available card.");
+        _rewardSelectionManager.ClearCurrentChoices();
+        CompleteRewardSelection();
+    }
+
+    private void CompleteFailedAutomaticSelection(RewardData rewardData, Exception exception)
+    {
+        if (_gameStateManager.CurrentState == GameState.GameOver)
+            return;
+
+        string rewardName = rewardData != null ? rewardData.RewardName : "Unknown";
+        string reason = exception != null ? exception.Message : "automatic placement returned false";
+        Debug.LogWarning(
+            $"Automatic reward placement failed for '{rewardName}' ({reason}). " +
+            "The selection is consumed without choosing another reward.");
+        _rewardSelectionManager.ClearCurrentChoices();
+        CompleteRewardSelection();
+    }
+
+    private void CompleteRewardSelection()
+    {
+        _playerProgression.TryConsumeReward();
+        _rewardBatchProcessed++;
+
+        if (_gameStateManager.CurrentState == GameState.GameOver)
+            return;
+
+        if (_playerProgression.PendingRewardCount > 0)
+            ShowNextRewardSelection();
+        else
+            CompletePostWave();
+    }
+
+    private void OnGameStateChanged(GameState previousState, GameState nextState)
+    {
+        if (previousState == GameState.RewardSelection && nextState != GameState.RewardSelection)
+            _rewardSelectionCountdown.Cancel();
+    }
+}
+
+public sealed class RewardSelectionCountdown
+{
+    private const float ExpirationEpsilon = 0.0001f;
+    private float _timeRemaining;
+
+    public bool IsRunning { get; private set; }
+    public int RemainingSeconds => Mathf.CeilToInt(_timeRemaining);
+
+    public void Start(float durationSeconds)
+    {
+        _timeRemaining = Mathf.Max(0f, durationSeconds);
+        IsRunning = _timeRemaining > 0f;
+    }
+
+    public bool Tick(float unscaledDeltaTime)
+    {
+        if (!IsRunning || unscaledDeltaTime <= 0f)
+            return false;
+
+        _timeRemaining = Mathf.Max(0f, _timeRemaining - unscaledDeltaTime);
+
+        if (_timeRemaining > ExpirationEpsilon)
+            return false;
+
+        _timeRemaining = 0f;
+        IsRunning = false;
+        return true;
+    }
+
+    public void Cancel()
+    {
+        IsRunning = false;
+        _timeRemaining = 0f;
     }
 }

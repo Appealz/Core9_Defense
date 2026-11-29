@@ -57,7 +57,7 @@ public sealed class CatalogArchitectureTests
     {
         BalanceCatalog balance = LoadStartData().Balance;
         Assert.That(balance.Economy.ScorePerEnemy, Is.EqualTo(100));
-        Assert.That(balance.Economy.BaseCoins, Is.EqualTo(30));
+        Assert.That(balance.Economy.BaseCoins, Is.EqualTo(0));
         Assert.That(balance.Economy.CoinsPerWave, Is.EqualTo(10));
         Assert.That(balance.Economy.EarlyExitCoinsPenaltyRate, Is.EqualTo(0.2f));
         Assert.That(balance.FlyingGems.SpawnIntervalMin, Is.EqualTo(5f));

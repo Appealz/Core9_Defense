@@ -4,10 +4,12 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "CoreSlotPattern", menuName = "Core9/Core Slot Pattern")]
 public sealed class CoreSlotPatternData : ScriptableObject
 {
+    [SerializeField] private string _patternId;
     [SerializeField] private string _patternName = "Single";
     [Tooltip("Fixed offsets from the selected anchor slot. Rotation and reflection are intentionally unsupported.")]
     [SerializeField] private List<Vector2Int> _cells = new() { Vector2Int.zero };
 
+    public string PatternId => _patternId;
     public string PatternName => string.IsNullOrWhiteSpace(_patternName) ? name : _patternName;
     public IReadOnlyList<Vector2Int> Cells => _cells;
 

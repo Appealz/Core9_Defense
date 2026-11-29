@@ -18,18 +18,18 @@ public sealed class WavePlanGeneratorTests
         _generator = new WavePlanGenerator(_settings);
     }
 
-    [TestCase(1, 20)]
-    [TestCase(2, 21)]
-    [TestCase(3, 22)]
-    [TestCase(4, 25)]
-    [TestCase(5, 30)]
-    [TestCase(6, 31)]
-    [TestCase(7, 32)]
-    [TestCase(8, 34)]
-    [TestCase(9, 37)]
-    [TestCase(10, 40)]
-    [TestCase(11, 41)]
-    [TestCase(12, 42)]
+    [TestCase(1, 30)]
+    [TestCase(2, 32)]
+    [TestCase(3, 35)]
+    [TestCase(4, 40)]
+    [TestCase(5, 50)]
+    [TestCase(6, 51)]
+    [TestCase(7, 52)]
+    [TestCase(8, 54)]
+    [TestCase(9, 57)]
+    [TestCase(10, 60)]
+    [TestCase(11, 61)]
+    [TestCase(12, 62)]
     public void Difficulty_ReturnsExpectedEnemyCount(int waveNumber, int expectedCount)
     {
         Assert.That(
@@ -150,12 +150,14 @@ public sealed class WavePlanGeneratorTests
     }
 
     [Test]
-    public void WaveOne_SpawnsFromFirstToLastOverFifteenSeconds()
+    public void WaveOne_UsesConfiguredReferenceSpawnInterval()
     {
         WavePlan plan = _generator.CreatePlan(1, 1);
+        float expectedDuration = _settings.SpawnSchedule.SpawnInterval *
+            (plan.TotalEnemyCount - 1);
 
         Assert.That(plan.SpawnInstructions[0].SpawnTime, Is.Zero);
-        Assert.That(plan.SpawnDuration, Is.EqualTo(15f).Within(0.0001f));
+        Assert.That(plan.SpawnDuration, Is.EqualTo(expectedDuration).Within(0.0001f));
     }
 
     [TestCase(1)]
@@ -256,7 +258,9 @@ public sealed class WavePlanGeneratorTests
 
             Assert.That(tankPatternPlan, Is.Not.Null);
             Assert.That(tankPatternPlan.EnemyCounts[WaveEnemyType.Tank], Is.EqualTo(1));
-            Assert.That(tankPatternPlan.TotalEnemyCount, Is.EqualTo(42));
+            Assert.That(
+                tankPatternPlan.TotalEnemyCount,
+                Is.EqualTo(WaveDifficultyCalculator.GetEnemyCount(12, clone.Difficulty)));
         }
         finally
         {

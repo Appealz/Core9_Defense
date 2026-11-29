@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c723be090a654232a59d641e79a0e1ef, type: 3}
   m_Name: SinglePattern
   m_EditorClassIdentifier: Assembly-CSharp::CoreSlotPatternData
+  _patternId: SinglePattern
   _patternName: Single
   _cells:
   - {x: 0, y: 0}

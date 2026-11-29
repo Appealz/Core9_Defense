@@ -10,6 +10,8 @@ public sealed class RewardSelectionSettings
     [SerializeField, Min(1)] private int _cardCount = 3;
     [Tooltip("Minimum NewTower cards when at least this many valid candidates exist.")]
     [SerializeField, Min(0)] private int _minimumNewTowerCards = 1;
+    [Tooltip("Real-time seconds allowed for choosing a reward card.")]
+    [SerializeField, Min(0.1f)] private float _selectionTimeoutSeconds = 30f;
 
     [Header("Rarity Probabilities (%)")]
     [Tooltip("Rarity probabilities must add up to 100%.")]
@@ -24,6 +26,7 @@ public sealed class RewardSelectionSettings
 
     public int CardCount => Mathf.Max(1, _cardCount);
     public int MinimumNewTowerCards => Mathf.Clamp(_minimumNewTowerCards, 0, CardCount);
+    public float SelectionTimeoutSeconds => Mathf.Max(0.1f, _selectionTimeoutSeconds);
 
     public float GetRarityProbability(RewardRarity rarity)
     {
@@ -39,6 +42,14 @@ public sealed class RewardSelectionSettings
 
     public bool TryValidate(out string error)
     {
+        if (float.IsNaN(_selectionTimeoutSeconds) ||
+            float.IsInfinity(_selectionTimeoutSeconds) ||
+            _selectionTimeoutSeconds <= 0f)
+        {
+            error = "Reward selection timeout must be greater than zero.";
+            return false;
+        }
+
         float[] probabilities =
         {
             _bronzeProbability,

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad510f17fdf944fa91fc370c5b48f583, type: 3}
   m_Name: SlotHealthRegenerationEffect
   m_EditorClassIdentifier: Assembly-CSharp::HealthRegenerationCoreSlotEffectDefinition
+  _slotEffectId: SlotHealthRegenerationEffect
   _effectId: slot_health_regeneration
   _maxStackCount: 3
   _slotColor: {r: 0.2, g: 0.9, b: 0.35, a: 0.75}

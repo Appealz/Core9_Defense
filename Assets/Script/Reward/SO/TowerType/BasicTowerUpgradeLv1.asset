@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bcde33cd237de243902bf6f92d3bf96, type: 3}
   m_Name: BasicTowerUpgradeLv1
   m_EditorClassIdentifier: Assembly-CSharp::RewardData
+  _rewardId: BasicTowerUpgradeLv1
   _rewardName: Basic Tower Lv.1
   _description: 
   _icon: {fileID: -5561890832025051401, guid: f2c76b5de9e10464092a2409d39c1cdf, type: 3}

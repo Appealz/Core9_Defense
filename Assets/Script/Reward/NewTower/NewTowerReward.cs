@@ -1,7 +1,7 @@
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 
-public class NewTowerReward : IReward
+public class NewTowerReward : IAutomaticReward
 {
     private readonly TowerManager _towerManager;
     private readonly TowerPartData _towerPartData;
@@ -20,5 +20,10 @@ public class NewTowerReward : IReward
     public UniTask<bool> ApplyAsync()
     {
         return _towerManager.TryPlaceNextTowerAsync(_towerPartData);
+    }
+
+    public UniTask<bool> ApplyAutomaticallyAsync()
+    {
+        return ApplyAsync();
     }
 }

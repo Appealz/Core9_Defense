@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bcde33cd237de243902bf6f92d3bf96, type: 3}
   m_Name: LaserTowerReward
   m_EditorClassIdentifier: Assembly-CSharp::RewardData
+  _rewardId: LaserTowerReward
   _rewardName: Laser Tower Reward
   _description: Add "One" Laser Tower
   _icon: {fileID: 4765240581426776098, guid: 0a9ef40896273504fa9ceec7c2bedaff, type: 3}

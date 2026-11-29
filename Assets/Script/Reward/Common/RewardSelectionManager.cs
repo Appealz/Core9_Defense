@@ -18,8 +18,10 @@ public class RewardSelectionManager
     private readonly RewardSelectionSettings _settings;
     private readonly System.Random _random;
     private readonly List<RewardData> _currentChoices = new();
+    private bool _isApplying;
 
     public IReadOnlyList<RewardData> CurrentChoices => _currentChoices;
+    public float SelectionTimeoutSeconds => _settings.SelectionTimeoutSeconds;
 
     public RewardSelectionManager(
         IReadOnlyList<RewardData> rewardDataList,
@@ -230,6 +232,14 @@ public class RewardSelectionManager
 
     public async UniTask<bool> ApplyAsync(RewardData rewardData)
     {
+        return await ApplyAsync(rewardData, false);
+    }
+
+    public async UniTask<bool> ApplyAsync(RewardData rewardData, bool automatically)
+    {
+        if (_isApplying)
+            return false;
+
         if (!_currentChoices.Contains(rewardData))
             throw new InvalidOperationException("The reward is not in the current choices.");
 
@@ -238,13 +248,62 @@ public class RewardSelectionManager
         if (!reward.CanApply())
             throw new InvalidOperationException("The selected reward can no longer be applied.");
 
-        bool isApplied = await reward.ApplyAsync();
+        _isApplying = true;
 
-        if (!isApplied)
-            throw new InvalidOperationException($"Failed to apply reward: {rewardData.RewardName}");
+        try
+        {
+            bool isApplied = automatically && reward is IAutomaticReward automaticReward
+                ? await automaticReward.ApplyAutomaticallyAsync()
+                : await reward.ApplyAsync();
 
+            if (!isApplied)
+                throw new InvalidOperationException($"Failed to apply reward: {rewardData.RewardName}");
+
+            _currentChoices.Clear();
+            return true;
+        }
+        finally
+        {
+            _isApplying = false;
+        }
+    }
+
+    public bool TryGetAutomaticChoice(out RewardData rewardData)
+    {
+        rewardData = FindAutomaticChoice(_currentChoices);
+        return rewardData != null;
+    }
+
+    public void ClearCurrentChoices()
+    {
         _currentChoices.Clear();
-        return true;
+    }
+
+    public static RewardData FindAutomaticChoice(IReadOnlyList<RewardData> choices)
+    {
+        RewardData selected = null;
+        int selectedPriority = int.MaxValue;
+
+        if (choices == null)
+            return null;
+
+        for (int i = 0; i < choices.Count; i++)
+        {
+            RewardData candidate = choices[i];
+
+            if (candidate == null)
+                continue;
+
+            int priority = GetRarityPriority(candidate.Rarity);
+
+            if (priority >= selectedPriority)
+                continue;
+
+            selected = candidate;
+            selectedPriority = priority;
+        }
+
+        return selected;
     }
 
 #if UNITY_EDITOR
@@ -284,5 +343,17 @@ public class RewardSelectionManager
             rewards[i] = rewards[randomIndex];
             rewards[randomIndex] = temp;
         }
+    }
+
+    private static int GetRarityPriority(RewardRarity rarity)
+    {
+        return rarity switch
+        {
+            RewardRarity.Bronze => 0,
+            RewardRarity.Silver => 1,
+            RewardRarity.Gold => 2,
+            RewardRarity.Platinum => 3,
+            _ => int.MaxValue
+        };
     }
 }

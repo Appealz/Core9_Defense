@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 303aa5ec54ea49a3b64720ead5fd92e1, type: 3}
   m_Name: SlotAttackDamageFlatEffect
   m_EditorClassIdentifier: Assembly-CSharp::StatCoreSlotEffectDefinition
+  _slotEffectId: SlotAttackDamageFlatEffect
   _effectId: slot_attack_damage_flat
   _maxStackCount: 5
   _slotColor: {r: 1, g: 0.25, b: 0.25, a: 0.80784315}

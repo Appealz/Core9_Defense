@@ -6,9 +6,9 @@ using UnityEngine;
 [CustomPropertyDrawer(typeof(RewardSelectionSettings))]
 public sealed class RewardSelectionSettingsDrawer : PropertyDrawer
 {
-    // Foldout 1줄 + Card Selection 3줄
+    // Foldout 1줄 + Card Selection 4줄
     // + Rarity Header 1줄 + 확률 슬라이더 4줄
-    private const int ExpandedLineCount = 9;
+    private const int ExpandedLineCount = 10;
 
     private static readonly string[] ProbabilityPropertyNames =
     {
@@ -65,6 +65,10 @@ public sealed class RewardSelectionSettingsDrawer : PropertyDrawer
             SerializedProperty minimumNewTowerCards =
                 property.FindPropertyRelative(
                     "_minimumNewTowerCards");
+
+            SerializedProperty selectionTimeoutSeconds =
+                property.FindPropertyRelative(
+                    "_selectionTimeoutSeconds");
 
             // ───────────────────────────
             // Card Selection
@@ -123,13 +127,29 @@ public sealed class RewardSelectionSettingsDrawer : PropertyDrawer
 
             EditorGUI.showMixedValue = false;
 
+            // 4: Selection Timeout
+            EditorGUI.showMixedValue =
+                selectionTimeoutSeconds.hasMultipleDifferentValues;
+
+            EditorGUI.BeginChangeCheck();
+
+            float editedTimeout = EditorGUI.FloatField(
+                GetLineRect(position, 4),
+                new GUIContent("Selection Timeout (s)"),
+                selectionTimeoutSeconds.floatValue);
+
+            if (EditorGUI.EndChangeCheck())
+                selectionTimeoutSeconds.floatValue = Mathf.Max(0.1f, editedTimeout);
+
+            EditorGUI.showMixedValue = false;
+
             // ───────────────────────────
             // Rarity Probabilities
             // ───────────────────────────
 
-            // 4: Rarity Probabilities Header
+            // 5: Rarity Probabilities Header
             EditorGUI.LabelField(
-                EditorGUI.IndentedRect(GetLineRect(position, 4)),
+                EditorGUI.IndentedRect(GetLineRect(position, 5)),
                 "Rarity Probabilities (%)",
                 EditorStyles.boldLabel);
 
@@ -139,7 +159,7 @@ public sealed class RewardSelectionSettingsDrawer : PropertyDrawer
             float[] probabilities =
                 ReadProbabilities(probabilityProperties);
 
-            // 5~8: Bronze, Silver, Gold, Platinum
+            // 6~9: Bronze, Silver, Gold, Platinum
             for (int i = 0; i < probabilityProperties.Length; i++)
             {
                 SerializedProperty probabilityProperty =
@@ -151,7 +171,7 @@ public sealed class RewardSelectionSettingsDrawer : PropertyDrawer
                 EditorGUI.BeginChangeCheck();
 
                 float editedValue = EditorGUI.Slider(
-                    GetLineRect(position, i + 5),
+                    GetLineRect(position, i + 6),
                     ProbabilityLabels[i],
                     probabilityProperty.floatValue,
                     0f,

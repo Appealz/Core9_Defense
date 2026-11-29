@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 
-public sealed class CoreSlotEnhancementReward : IReward
+public sealed class CoreSlotEnhancementReward : IAutomaticReward
 {
     private readonly CoreSlotEnhancementSelectionController _selectionController;
     private readonly CoreSlotPatternData _pattern;
@@ -32,5 +32,13 @@ public sealed class CoreSlotEnhancementReward : IReward
             return false;
 
         return await _selectionController.SelectAndApplyAsync(_pattern, _effects);
+    }
+
+    public async UniTask<bool> ApplyAutomaticallyAsync()
+    {
+        if (!CanApply())
+            return false;
+
+        return await _selectionController.ApplyAutomaticallyAsync(_pattern, _effects);
     }
 }

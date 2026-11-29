@@ -4,6 +4,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "RewardData", menuName = "Scriptable Objects/RewardData")]
 public class RewardData : ScriptableObject
 {
+    [Header("Identity")]
+    [SerializeField] private string _rewardId;
+
     [Header("Card")]
     [SerializeField] private string _rewardName;
     [SerializeField] private string _description;
@@ -23,6 +26,7 @@ public class RewardData : ScriptableObject
 
     [SerializeReference, HideInInspector] private List<RewardDefinition> _rewardDefinitions = new();
 
+    public string RewardId => _rewardId;
     public string RewardName => _rewardName;
     public string Description => _rewardDefinition?.GetDescription(_description) ?? _description;
     public Sprite Icon => _icon;
