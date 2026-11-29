@@ -1,0 +1,7 @@
+tower,hp,attack_damage_per_hit,base_attack_interval_seconds,stat_attack_speed_per_second,range,critical_chance,critical_multiplier,theoretical_single_target_dps,attack_sequence,aoe_or_piercing,source
+Basic,5,5,0.5,2,10,0,2,10,1 projectile; speed 20; lifetime 3s,single target,DataTables/Tower_Table.xlsx/Tower row Basic; Assets/Script/Tower/SO/basicTowerPartData.asset
+Rapid,5,2,0.2,5,10,0,2,10,1 projectile; speed 20; lifetime 3s,single target,DataTables/Tower_Table.xlsx/Tower row Rapid; Assets/Script/Tower/SO/RapidTowerPartData.asset
+Burst,2,2,1,1,10,0,2,5.454545,3 shots at 0.05s spacing; cycle about 1.10s,single target per projectile,DataTables/Tower_Table.xlsx/Tower row Burst + TowerSpecialStats; Assets/Script/Tower/SO/BurstTowerPartData.asset
+Bomb,2,10,3,0.333333,20,0,2,3.333333,homing missile; speed 7; lifetime 8s; explosion radius 6,"area damage, all enemies in explosion",DataTables/Tower_Table.xlsx/Tower row Bomb + TowerSpecialStats; Assets/Script/Tower/SO/BombMissileTowerPartData.asset
+Laser,3,10,2,0.5,12,0,2,50,beam duration 1s; damage every 0.1s (about 10 ticks),"piercing line AoE, width 1; targets across combat bounds",DataTables/Tower_Table.xlsx/Tower row Laser + TowerSpecialStats; Assets/Script/Tower/SO/LaserTowerPartData.asset
+Area,3,1,0.05,20,5,0,2,20,non-targeted pulse; AttackRate 0 clamped to minimum 0.05s,"area damage, all enemies in radius 5",DataTables/Tower_Table.xlsx/Tower row Area; Assets/Script/Tower/SO/AreaTowerPartData.asset

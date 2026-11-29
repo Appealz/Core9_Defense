@@ -1,0 +1,7 @@
+enemy_id,role,base_hp,base_attack_damage,runtime_attack_behavior,move_speed,attack_range,attack_cooldown_field,gold,exp,first_wave,special
+normal,Combat,10,1,one melee hit on core contact; then removed,3,1,1,3,1,1,none
+ranged,Combat,5,1,"first shot immediately in range, then every 1s",2,5,1,3,2,4,"projectile speed 5, lifetime 5s, radius 0.05"
+tank,Combat,20,2,one melee hit on core contact; then removed,1,1,0,5,1,7,none
+split,Combat,2,1,one melee hit on core contact; then removed,2,1,0,0,2,9,"on killed only: spawns 2 split-mini, radius 0.75, spread 0.3s"
+healer,Support,5,0,no attack,2,0,0,5,3,4,stops at 7; heals other healable enemies 1 HP immediately and every 2s in radius 5; cannot receive healing
+split-mini,Combat,3,1,one melee hit on core contact; then removed,3,1,1,3,0,9 (dynamic child only),inherits parent wave HP/damage multipliers
