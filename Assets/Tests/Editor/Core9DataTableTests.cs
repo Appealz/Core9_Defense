@@ -106,6 +106,33 @@ public sealed class Core9DataTableTests
     }
 
     [Test]
+    public void WaveOneSpawnIntervalOverride_IsOptionalForLegacyTables()
+    {
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+        Assert.That(data.TryGetSheet("Wave_Table.xlsx", "WaveSettings", out DataTableSheet settings), Is.True);
+        settings.Rows.RemoveAll(row => row.GetValue("Setting") == "Wave1SpawnIntervalOverride");
+
+        List<DataTableIssue> issues = Core9DataTableValidator.Validate(data);
+
+        Assert.That(issues.Any(issue => issue.Severity == DataTableIssueSeverity.Error), Is.False,
+            string.Join("\n", issues.Select(issue => issue.Message)));
+    }
+
+    [Test]
+    public void WaveOneSpawnIntervalOverride_AllowsBlankToDisableOverride()
+    {
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+        Assert.That(data.TryGetSheet("Wave_Table.xlsx", "WaveSettings", out DataTableSheet settings), Is.True);
+        DataTableRow row = settings.Rows.Single(item => item.GetValue("Setting") == "Wave1SpawnIntervalOverride");
+        row.GetCell("Value").RawValue = string.Empty;
+
+        List<DataTableIssue> issues = Core9DataTableValidator.Validate(data);
+
+        Assert.That(issues.Any(issue => issue.Severity == DataTableIssueSeverity.Error), Is.False,
+            string.Join("\n", issues.Select(issue => issue.Message)));
+    }
+
+    [Test]
     public void Preview_IsReadOnlyAndPreservesGuidIconAndManagedReference()
     {
         const string rewardPath = "Assets/Script/Reward/SO/GlobalStat/AttackDamageFlatReward_Bronze.asset";

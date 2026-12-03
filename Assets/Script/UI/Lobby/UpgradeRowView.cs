@@ -9,32 +9,35 @@ public readonly struct UpgradeRowDisplayData
     public PermanentUpgradeKind Kind { get; }
     public string DisplayName { get; }
     public int Level { get; }
+    public int MaxLevel { get; }
     public string AccumulatedAmount { get; }
-    public int NextCost { get; }
+    public string PurchaseText { get; }
     public bool IsUnlocked { get; }
     public bool CanPurchase { get; }
-    public int UnlockFlatLevel { get; }
+    public string UnlockRequirement { get; }
 
     public UpgradeRowDisplayData(
         TowerStatType statType,
         PermanentUpgradeKind kind,
         string displayName,
         int level,
+        int maxLevel,
         string accumulatedAmount,
-        int nextCost,
+        string purchaseText,
         bool isUnlocked,
         bool canPurchase,
-        int unlockFlatLevel)
+        string unlockRequirement)
     {
         StatType = statType;
         Kind = kind;
         DisplayName = displayName;
         Level = level;
+        MaxLevel = maxLevel;
         AccumulatedAmount = accumulatedAmount;
-        NextCost = nextCost;
+        PurchaseText = purchaseText;
         IsUnlocked = isUnlocked;
         CanPurchase = canPurchase;
-        UnlockFlatLevel = unlockFlatLevel;
+        UnlockRequirement = unlockRequirement;
     }
 }
 
@@ -89,12 +92,14 @@ public sealed class UpgradeRowView : MonoBehaviour
 
     public void Render(UpgradeRowDisplayData data)
     {
+        _statType = data.StatType;
+        _kind = data.Kind;
         _statNameText.text = data.DisplayName;
-        _levelText.text = $"Lv.{data.Level}";
+        _levelText.text = data.MaxLevel > 0 ? $"Lv.{data.Level}/{data.MaxLevel}" : $"Lv.{data.Level}";
         _amountText.text = data.AccumulatedAmount;
         _lockGroup.SetActive(!data.IsUnlocked);
         _purchaseButton.interactable = data.CanPurchase;
-        _purchaseButtonText.text = data.IsUnlocked ? data.NextCost.ToString("N0") : "LOCKED";
-        _unlockRequirementText.text = $"Flat Lv.{data.UnlockFlatLevel}";
+        _purchaseButtonText.text = data.PurchaseText;
+        _unlockRequirementText.text = data.UnlockRequirement;
     }
 }

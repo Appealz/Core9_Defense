@@ -83,7 +83,10 @@ namespace Core9.DataTables.Editor
                 ["FlatCostPerLevel"] = "_flatCostPerLevel",
                 ["RateBaseCost"] = "_rateBaseCost",
                 ["RateCostPerLevel"] = "_rateCostPerLevel",
-                ["RateUnlockFlatLevel"] = "_rateUnlockFlatLevel"
+                ["RateUnlockFlatLevel"] = "_rateUnlockFlatLevel",
+                ["FlatMaxLevel"] = "_flatMaxLevel",
+                ["FlatPrerequisite"] = "_flatPrerequisite",
+                ["FlatPrerequisiteLevel"] = "_flatPrerequisiteLevel"
             };
 
         public static TowerTableApplyPreview CreateProjectPreview()

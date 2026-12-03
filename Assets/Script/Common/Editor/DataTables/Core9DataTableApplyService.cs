@@ -134,6 +134,7 @@ namespace Core9.DataTables.Editor
                 ["ScorePerEnemy"] = "_scorePerEnemy",
                 ["BaseCoins"] = "_baseCoins",
                 ["CoinsPerWave"] = "_coinsPerWave",
+                ["CoinRewardStartWave"] = "_coinRewardStartWave",
                 ["EarlyExitCoinsPenaltyRate"] = "_earlyExitCoinsPenaltyRate"
             };
 
@@ -663,6 +664,7 @@ namespace Core9.DataTables.Editor
                 ["DamageMultiplierPerStep"] = "_difficulty._damageMultiplierPerStep",
                 ["ReferenceEnemyCount"] = "_spawnSchedule._referenceEnemyCount",
                 ["ReferenceSpawnDuration"] = "_spawnSchedule._referenceSpawnDuration",
+                ["Wave1SpawnIntervalOverride"] = "_spawnSchedule._wave1SpawnIntervalOverride",
                 ["SpawnIntervalMultiplierPerWave"] = "_spawnSchedule._spawnIntervalMultiplierPerWave",
                 ["MinimumSpawnInterval"] = "_spawnSchedule._minimumSpawnInterval",
                 ["MaximumConsecutiveSameType"] = "_spawnSchedule._maximumConsecutiveSameType",
@@ -675,7 +677,18 @@ namespace Core9.DataTables.Editor
                 string setting = row.GetValue("Setting");
 
                 if (paths.TryGetValue(setting, out string path))
-                    TryAddOperation(operations, issues, row, "WaveSettings", setting, "Value", settings, path);
+                {
+                    TryAddOperation(
+                        operations,
+                        issues,
+                        row,
+                        "WaveSettings",
+                        setting,
+                        "Value",
+                        settings,
+                        path,
+                        setting == "Wave1SpawnIntervalOverride" ? "0" : null);
+                }
             }
         }
 
@@ -857,11 +870,17 @@ namespace Core9.DataTables.Editor
             string id,
             string propertyName,
             UnityEngine.Object target,
-            string propertyPath)
+            string propertyPath,
+            string blankValue = null)
         {
             DataTableCell cell = row.GetCell(propertyName);
 
-            if (cell == null || cell.IsBlank || target == null)
+            if (cell == null || target == null)
+                return;
+
+            string rawValue = cell.IsBlank ? blankValue : cell.RawValue;
+
+            if (string.IsNullOrWhiteSpace(rawValue))
                 return;
 
             var serializedObject = new SerializedObject(target);
@@ -881,7 +900,7 @@ namespace Core9.DataTables.Editor
                     target,
                     propertyPath,
                     property,
-                    cell.RawValue,
+                    rawValue,
                     out Core9SerializedApplyOperation operation,
                     out string error))
             {

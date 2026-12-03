@@ -19,17 +19,17 @@ public sealed class WavePlanGeneratorTests
     }
 
     [TestCase(1, 30)]
-    [TestCase(2, 32)]
-    [TestCase(3, 35)]
-    [TestCase(4, 40)]
-    [TestCase(5, 50)]
-    [TestCase(6, 51)]
-    [TestCase(7, 52)]
-    [TestCase(8, 54)]
-    [TestCase(9, 57)]
-    [TestCase(10, 60)]
-    [TestCase(11, 61)]
-    [TestCase(12, 62)]
+    [TestCase(2, 30)]
+    [TestCase(3, 33)]
+    [TestCase(4, 36)]
+    [TestCase(5, 40)]
+    [TestCase(6, 41)]
+    [TestCase(7, 42)]
+    [TestCase(8, 44)]
+    [TestCase(9, 46)]
+    [TestCase(10, 48)]
+    [TestCase(11, 49)]
+    [TestCase(12, 50)]
     public void Difficulty_ReturnsExpectedEnemyCount(int waveNumber, int expectedCount)
     {
         Assert.That(
@@ -140,24 +140,72 @@ public sealed class WavePlanGeneratorTests
         EnemyRuntimeModifiers wave1 = WaveDifficultyCalculator.GetRuntimeModifiers(1, _settings.Difficulty);
         EnemyRuntimeModifiers wave2 = WaveDifficultyCalculator.GetRuntimeModifiers(2, _settings.Difficulty);
         EnemyRuntimeModifiers wave3 = WaveDifficultyCalculator.GetRuntimeModifiers(3, _settings.Difficulty);
+        EnemyRuntimeModifiers wave4 = WaveDifficultyCalculator.GetRuntimeModifiers(4, _settings.Difficulty);
 
         Assert.That(wave1.HpMultiplier, Is.EqualTo(1f).Within(0.0001f));
-        Assert.That(wave2.HpMultiplier, Is.EqualTo(1.1f).Within(0.0001f));
-        Assert.That(wave3.HpMultiplier, Is.EqualTo(1.21f).Within(0.0001f));
+        Assert.That(wave2.HpMultiplier, Is.EqualTo(1.06f).Within(0.0001f));
+        Assert.That(wave3.HpMultiplier, Is.EqualTo(1.1236f).Within(0.0001f));
         Assert.That(wave1.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));
         Assert.That(wave2.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));
-        Assert.That(wave3.DamageMultiplier, Is.EqualTo(1.07f).Within(0.0001f));
+        Assert.That(wave3.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));
+        Assert.That(wave4.DamageMultiplier, Is.EqualTo(1.06f).Within(0.0001f));
     }
 
     [Test]
-    public void WaveOne_UsesConfiguredReferenceSpawnInterval()
+    public void WaveOne_UsesConfiguredOverride()
     {
         WavePlan plan = _generator.CreatePlan(1, 1);
-        float expectedDuration = _settings.SpawnSchedule.SpawnInterval *
+        float expectedDuration = _settings.SpawnSchedule.Wave1SpawnIntervalOverride *
             (plan.TotalEnemyCount - 1);
 
+        Assert.That(_settings.SpawnSchedule.HasWave1SpawnIntervalOverride, Is.True);
+        Assert.That(_settings.SpawnSchedule.Wave1SpawnIntervalOverride, Is.EqualTo(1.15f).Within(0.0001f));
         Assert.That(plan.SpawnInstructions[0].SpawnTime, Is.Zero);
         Assert.That(plan.SpawnDuration, Is.EqualTo(expectedDuration).Within(0.0001f));
+    }
+
+    [Test]
+    public void WaveOne_UsesReferenceIntervalWhenOverrideIsUnset()
+    {
+        WaveGenerationSettings clone = Object.Instantiate(_settings);
+
+        try
+        {
+            SetWaveOneSpawnIntervalOverride(clone, 0f);
+            WavePlan plan = new WavePlanGenerator(clone).CreatePlan(1, 1);
+            float actualInterval = plan.SpawnInstructions[1].SpawnTime -
+                plan.SpawnInstructions[0].SpawnTime;
+
+            Assert.That(clone.SpawnSchedule.HasWave1SpawnIntervalOverride, Is.False);
+            Assert.That(actualInterval, Is.EqualTo(clone.SpawnSchedule.SpawnInterval).Within(0.0001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(clone);
+        }
+    }
+
+    [Test]
+    public void WaveTwo_IgnoresWaveOneOverride()
+    {
+        WaveGenerationSettings clone = Object.Instantiate(_settings);
+
+        try
+        {
+            SetWaveOneSpawnIntervalOverride(clone, 7f);
+            WavePlan plan = new WavePlanGenerator(clone).CreatePlan(2, 2);
+            float actualInterval = plan.SpawnInstructions[1].SpawnTime -
+                plan.SpawnInstructions[0].SpawnTime;
+            float expectedInterval = System.Math.Max(
+                clone.SpawnSchedule.MinimumSpawnInterval,
+                clone.SpawnSchedule.SpawnInterval * clone.SpawnSchedule.SpawnIntervalMultiplierPerWave);
+
+            Assert.That(actualInterval, Is.EqualTo(expectedInterval).Within(0.0001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(clone);
+        }
     }
 
     [TestCase(1)]
@@ -167,9 +215,11 @@ public sealed class WavePlanGeneratorTests
     public void SpawnSchedule_UsesWaveScaledIntervalAndExpectedCompletionTime(int waveNumber)
     {
         WavePlan plan = _generator.CreatePlan(waveNumber, waveNumber);
-        float expectedInterval = System.Math.Max(
-            _settings.SpawnSchedule.MinimumSpawnInterval,
-            _settings.SpawnSchedule.SpawnInterval * (float)System.Math.Pow(0.96f, waveNumber - 1));
+        float expectedInterval = waveNumber == 1 && _settings.SpawnSchedule.HasWave1SpawnIntervalOverride
+            ? _settings.SpawnSchedule.Wave1SpawnIntervalOverride
+            : System.Math.Max(
+                _settings.SpawnSchedule.MinimumSpawnInterval,
+                _settings.SpawnSchedule.SpawnInterval * (float)System.Math.Pow(0.96f, waveNumber - 1));
         float actualInterval = plan.SpawnInstructions[1].SpawnTime -
             plan.SpawnInstructions[0].SpawnTime;
         float expectedCompletionTime = expectedInterval * (plan.TotalEnemyCount - 1);
@@ -221,6 +271,13 @@ public sealed class WavePlanGeneratorTests
         {
             Object.DestroyImmediate(clone);
         }
+    }
+
+    private static void SetWaveOneSpawnIntervalOverride(WaveGenerationSettings settings, float value)
+    {
+        var serializedSettings = new SerializedObject(settings);
+        serializedSettings.FindProperty("_spawnSchedule._wave1SpawnIntervalOverride").floatValue = value;
+        serializedSettings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     [Test]

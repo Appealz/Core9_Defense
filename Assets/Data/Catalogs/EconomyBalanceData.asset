@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EconomyBalanceData
   m_EditorClassIdentifier: Assembly-CSharp::EconomyBalanceData
   _scorePerEnemy: 100
-  _baseCoins: 0
-  _coinsPerWave: 10
+  _baseCoins: 20
+  _coinsPerWave: 5
+  _coinRewardStartWave: 5
   _earlyExitCoinsPenaltyRate: 0.2

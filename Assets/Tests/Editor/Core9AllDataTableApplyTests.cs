@@ -425,7 +425,7 @@ public sealed class Core9AllDataTableApplyTests
                                                         row.GetValue("RuleType") == "ExcludedWaveRanges");
         rule.GetCell("FirstWave").RawValue = "6";
         Row(data, "Wave_Table.xlsx", "WavePatterns", "PatternType", "Balanced")
-            .GetCell("SelectionWeight").RawValue = "2";
+            .GetCell("SelectionWeight").RawValue = "3";
         Row(data, "Wave_Table.xlsx", "WaveSettings", "Setting", "RandomSeed")
             .GetCell("Value").RawValue = "9710";
         int phaseCount = _waveSettings.EnemyPhases.Count;
@@ -439,6 +439,43 @@ public sealed class Core9AllDataTableApplyTests
         Assert.That(_waveSettings.EnemyPhases.Count, Is.EqualTo(phaseCount));
         Assert.That(_waveSettings.Patterns.Count, Is.EqualTo(patternCount));
         Assert.That(_waveSettings.RandomSeed, Is.EqualTo(9710));
+    }
+
+    [Test]
+    public void Apply_WaveOneSpawnIntervalOverride_ImportsConfiguredValue()
+    {
+        var serializedSettings = new SerializedObject(_waveSettings);
+        serializedSettings.FindProperty("_spawnSchedule._wave1SpawnIntervalOverride").floatValue = 0f;
+        serializedSettings.ApplyModifiedPropertiesWithoutUndo();
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+
+        DataTableApplyPreview preview = Core9DataTableApplyService.CreatePreview(
+            data, _startData, Core9ApplyTable.Wave);
+        DataTableApplyResult result = Core9DataTableApplyService.Apply(preview, data, _startData, false);
+
+        Assert.That(result.Succeeded, Is.True, FormatIssues(result));
+        Assert.That(result.ChangedCount, Is.EqualTo(1), FormatApplied(result));
+        Assert.That(
+            GetSerializedFloat(_waveSettings, "_spawnSchedule._wave1SpawnIntervalOverride"),
+            Is.EqualTo(1.15f).Within(0.0001f));
+    }
+
+    [Test]
+    public void Apply_WaveOneSpawnIntervalOverride_BlankDisablesOverride()
+    {
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+        Row(data, "Wave_Table.xlsx", "WaveSettings", "Setting", "Wave1SpawnIntervalOverride")
+            .GetCell("Value").RawValue = string.Empty;
+
+        DataTableApplyPreview preview = Core9DataTableApplyService.CreatePreview(
+            data, _startData, Core9ApplyTable.Wave);
+        DataTableApplyResult result = Core9DataTableApplyService.Apply(preview, data, _startData, false);
+
+        Assert.That(result.Succeeded, Is.True, FormatIssues(result));
+        Assert.That(result.ChangedCount, Is.EqualTo(1), FormatApplied(result));
+        Assert.That(
+            GetSerializedFloat(_waveSettings, "_spawnSchedule._wave1SpawnIntervalOverride"),
+            Is.Zero.Within(0.0001f));
     }
 
     [Test]

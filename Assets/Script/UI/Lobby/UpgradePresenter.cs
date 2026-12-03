@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public sealed class UpgradePresenter : IDisposable
 {
@@ -6,7 +7,9 @@ public sealed class UpgradePresenter : IDisposable
     {
         TowerStatType.AttackDamage,
         TowerStatType.AttackSpeed,
-        TowerStatType.MaxHp
+        TowerStatType.MaxHp,
+        TowerStatType.CriticalChance,
+        TowerStatType.CriticalDamage
     };
 
     private readonly UpgradeView _view;
@@ -14,6 +17,7 @@ public sealed class UpgradePresenter : IDisposable
     private readonly TowerCatalog _towerCatalog;
     private readonly PersistentUpgradeService _service;
     private readonly IPersistentCurrencyWallet _wallet;
+    private readonly CombatPowerService _combatPowerService;
 
     private PermanentUpgradeTarget _selectedTarget = PermanentUpgradeTarget.Core;
     private TowerType _selectedTower = TowerType.Basic;
@@ -34,8 +38,9 @@ public sealed class UpgradePresenter : IDisposable
         _towerCatalog = towerCatalog ?? throw new ArgumentNullException(nameof(towerCatalog));
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+        _combatPowerService = new CombatPowerService(_towerCatalog, _service);
 
-        _view.Initialize(_towerCatalog.TowerParts);
+        _view.Initialize(_towerCatalog.TowerParts, DisplayedStats.Length);
         _view.BackClicked += HandleBackClicked;
         _view.TargetClicked += HandleTargetClicked;
         _view.TowerClicked += HandleTowerClicked;
@@ -77,7 +82,7 @@ public sealed class UpgradePresenter : IDisposable
     private void Refresh()
     {
         var flatRows = new UpgradeRowDisplayData[DisplayedStats.Length];
-        var rateRows = new UpgradeRowDisplayData[DisplayedStats.Length];
+        var rateRows = new List<UpgradeRowDisplayData>(DisplayedStats.Length);
 
         for (int i = 0; i < DisplayedStats.Length; i++)
         {
@@ -87,10 +92,18 @@ public sealed class UpgradePresenter : IDisposable
                 continue;
 
             flatRows[i] = CreateRow(definition, PermanentUpgradeKind.Flat);
-            rateRows[i] = CreateRow(definition, PermanentUpgradeKind.Rate);
+            if (definition.SupportsKind(PermanentUpgradeKind.Rate))
+                rateRows.Add(CreateRow(definition, PermanentUpgradeKind.Rate));
         }
 
-        _view.Render(_selectedTarget, _selectedTower, _wallet.Balance, flatRows, rateRows);
+        CombatPowerResult? combatPower = null;
+        if (_selectedTarget == PermanentUpgradeTarget.Tower &&
+            _combatPowerService.TryGetTowerCombatPower(_selectedTower, out CombatPowerResult result))
+        {
+            combatPower = result;
+        }
+
+        _view.Render(_selectedTarget, _selectedTower, _wallet.Balance, flatRows, rateRows, combatPower);
     }
 
     private UpgradeRowDisplayData CreateRow(
@@ -102,7 +115,6 @@ public sealed class UpgradePresenter : IDisposable
             _selectedTower,
             definition.StatType,
             kind);
-        int nextCost = definition.GetNextCost(kind, level);
         bool isUnlocked = _service.IsUnlocked(
             _selectedTarget,
             _selectedTower,
@@ -110,17 +122,47 @@ public sealed class UpgradePresenter : IDisposable
             kind);
         float amount = definition.GetAccumulatedAmount(kind, level);
         string amountText = FormatAmount(definition.StatType, kind, amount);
+        int maxLevel = kind == PermanentUpgradeKind.Flat ? definition.FlatMaxLevel : 0;
+        if (definition.StatType is TowerStatType.CriticalChance or TowerStatType.CriticalDamage)
+            amountText += $"\n{FormatAmount(definition.StatType, kind, definition.FlatAmountPerLevel)} / Lv";
+
+        bool hasNextCost = definition.TryGetNextCost(kind, level, out int nextCost);
+        string purchaseText = isUnlocked ? "COST TBD" : "LOCKED";
+
+        if (isUnlocked && hasNextCost)
+            purchaseText = nextCost.ToString("N0");
+        else if (isUnlocked && definition.IsAtMaxLevel(kind, level))
+            purchaseText = "MAX";
 
         return new UpgradeRowDisplayData(
             definition.StatType,
             kind,
             definition.DisplayName,
             level,
+            maxLevel,
             amountText,
-            nextCost,
+            purchaseText,
             isUnlocked,
-            isUnlocked && _wallet.Balance >= nextCost,
-            definition.RateUnlockFlatLevel);
+            isUnlocked && hasNextCost && _wallet.Balance >= nextCost,
+            isUnlocked ? string.Empty : GetUnlockRequirement(definition, kind));
+    }
+
+    private string GetUnlockRequirement(PersistentUpgradeDefinition definition, PermanentUpgradeKind kind)
+    {
+        if (kind == PermanentUpgradeKind.Rate && _service.IsUnlocked(
+                _selectedTarget, _selectedTower, definition.StatType, PermanentUpgradeKind.Flat))
+        {
+            return $"Flat Lv.{definition.RateUnlockFlatLevel}";
+        }
+
+        return definition.FlatPrerequisite switch
+        {
+            PermanentUpgradePrerequisite.BaseStats =>
+                $"ATK / SPD / HP Flat Lv.{definition.FlatPrerequisiteLevel}",
+            PermanentUpgradePrerequisite.CriticalChance =>
+                $"Crit Chance Flat Lv.{definition.FlatPrerequisiteLevel}",
+            _ => string.Empty
+        };
     }
 
     private static string FormatAmount(
@@ -131,9 +173,12 @@ public sealed class UpgradePresenter : IDisposable
         if (kind == PermanentUpgradeKind.Rate)
             return $"+{amount * 100f:0.##}%";
 
-        return statType == TowerStatType.AttackSpeed
-            ? $"+{amount:0.##}/s"
-            : $"+{amount:0.##}";
+        return statType switch
+        {
+            TowerStatType.AttackSpeed => $"+{amount:0.##}/s",
+            TowerStatType.CriticalChance or TowerStatType.CriticalDamage => $"+{amount * 100f:0.##}%p",
+            _ => $"+{amount:0.##}"
+        };
     }
 
     public void Dispose()

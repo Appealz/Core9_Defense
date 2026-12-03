@@ -57,7 +57,8 @@ MonoBehaviour:
   _selectionSettings:
     _cardCount: 3
     _minimumNewTowerCards: 1
-    _bronzeProbability: 70
-    _silverProbability: 18.307058
-    _goldProbability: 8.949523
-    _platinumProbability: 2.7434158
+    _selectionTimeoutSeconds: 30
+    _bronzeProbability: 60
+    _silverProbability: 24
+    _goldProbability: 12
+    _platinumProbability: 4

@@ -16,8 +16,8 @@ MonoBehaviour:
   _displayName: Max HP
   _statType: 1
   _flatIncreasePerLevel: 10
-  _baseCost: 50
+  _baseCost: 300
   _costGrowth: 0
-  _costGrowthValue: 25
+  _costGrowthValue: 150
   _hasMaxLevel: 0
   _maxLevel: 1

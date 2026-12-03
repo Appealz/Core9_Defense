@@ -1,0 +1,14 @@
+default_permissions = "unity_test"
+
+[windows]
+sandbox = "mxc"
+
+[features]
+network_proxy = true
+
+[permissions.unity_test]
+extends = ":workspace"
+
+[permissions.unity_test.network]
+enabled = true
+allow_local_binding = true

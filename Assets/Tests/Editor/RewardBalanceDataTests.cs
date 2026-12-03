@@ -44,13 +44,13 @@ public sealed class RewardBalanceDataTests
             "GlobalStat/MaxHpFlatReward.asset",
             RewardRarity.Bronze,
             RewardCategory.GlobalStat,
-            1f,
+            1.1f,
             "Max HP +10");
         AssertReward(
             "GlobalStat/AttackSpeedPercentReward.asset",
             RewardRarity.Silver,
             RewardCategory.GlobalStat,
-            1f,
+            1.1f,
             "Attack Speed +10%");
         AssertReward(
             "GlobalStat/MaxHpPercentReward.asset",
@@ -68,7 +68,13 @@ public sealed class RewardBalanceDataTests
             "GlobalStat/AttackDamageFlatReward_Bronze.asset",
             RewardRarity.Bronze,
             RewardCategory.GlobalStat,
-            1f,
+            1.2f,
+            "Attack Damage +2");
+        AssertReward(
+            "GlobalStat/AttackDamageFlatReward_Silver.asset",
+            RewardRarity.Silver,
+            RewardCategory.GlobalStat,
+            1.2f,
             "Attack Damage +5");
         AssertReward(
             "CoreSlot/CoreSlotRegenerationDiagonalReward.asset",
@@ -104,7 +110,7 @@ public sealed class RewardBalanceDataTests
             "NewTower/BombTowerReward.asset",
             RewardRarity.Gold,
             RewardCategory.NewTower,
-            0.8f,
+            1f,
             null);
     }
 
@@ -115,19 +121,19 @@ public sealed class RewardBalanceDataTests
             "Gold/GoldData.asset",
             RewardRarity.Bronze,
             RewardCategory.Gold,
-            1f,
+            0.8f,
             "Gold +100");
         AssertReward(
             "Gold/GoldData_Silver.asset",
             RewardRarity.Silver,
             RewardCategory.Gold,
-            1f,
+            0.8f,
             "Gold +200");
         AssertReward(
             "Gold/GoldData_Gold.asset",
             RewardRarity.Gold,
             RewardCategory.Gold,
-            1f,
+            0.8f,
             "Gold +400");
     }
 

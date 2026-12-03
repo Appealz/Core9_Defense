@@ -55,7 +55,7 @@ MonoBehaviour:
       _minimumCount: 1
   _patterns:
   - _patternType: 1
-    _selectionWeight: 1
+    _selectionWeight: 2
     _requiresEnemy: 0
     _requiredEnemyType: 0
     _enemyWeights:
@@ -75,9 +75,9 @@ MonoBehaviour:
     _requiredEnemyType: 1
     _enemyWeights:
     - _enemyType: 0
-      _weight: 50
+      _weight: 60
     - _enemyType: 1
-      _weight: 40
+      _weight: 30
     - _enemyType: 2
       _weight: 0
     - _enemyType: 3
@@ -90,11 +90,11 @@ MonoBehaviour:
     _requiredEnemyType: 2
     _enemyWeights:
     - _enemyType: 0
-      _weight: 55
+      _weight: 60
     - _enemyType: 1
       _weight: 10
     - _enemyType: 2
-      _weight: 30
+      _weight: 25
     - _enemyType: 3
       _weight: 0
     - _enemyType: 4
@@ -105,13 +105,13 @@ MonoBehaviour:
     _requiredEnemyType: 3
     _enemyWeights:
     - _enemyType: 0
-      _weight: 60
+      _weight: 65
     - _enemyType: 1
       _weight: 10
     - _enemyType: 2
       _weight: 0
     - _enemyType: 3
-      _weight: 25
+      _weight: 20
     - _enemyType: 4
       _weight: 5
   - _patternType: 5
@@ -120,26 +120,27 @@ MonoBehaviour:
     _requiredEnemyType: 4
     _enemyWeights:
     - _enemyType: 0
-      _weight: 55
+      _weight: 60
     - _enemyType: 1
       _weight: 20
     - _enemyType: 2
-      _weight: 15
+      _weight: 12
     - _enemyType: 3
       _weight: 0
     - _enemyType: 4
-      _weight: 10
+      _weight: 8
   _difficulty:
-    _initialEnemyCounts: 1e00000020000000230000002800000032000000
+    _initialEnemyCounts: 1e0000001e000000210000002400000028000000
     _wavesPerGrowthSegment: 5
-    _enemyIncreasePerSegment: 10
-    _growthCurveExponent: 2
-    _hpMultiplierPerWave: 1.1
-    _wavesPerDamageIncrease: 2
-    _damageMultiplierPerStep: 1.07
+    _enemyIncreasePerSegment: 8
+    _growthCurveExponent: 1.7
+    _hpMultiplierPerWave: 1.08
+    _wavesPerDamageIncrease: 3
+    _damageMultiplierPerStep: 1.06
   _spawnSchedule:
     _referenceEnemyCount: 20
-    _referenceSpawnDuration: 15
+    _referenceSpawnDuration: 18
+    _wave1SpawnIntervalOverride: 1.15
     _spawnIntervalMultiplierPerWave: 0.96
     _minimumSpawnInterval: 0.35
     _maximumConsecutiveSameType: 2

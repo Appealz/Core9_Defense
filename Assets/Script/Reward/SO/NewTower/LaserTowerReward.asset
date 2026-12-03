@@ -18,7 +18,7 @@ MonoBehaviour:
   _icon: {fileID: 4765240581426776098, guid: 0a9ef40896273504fa9ceec7c2bedaff, type: 3}
   _rarity: 3
   _category: 1
-  _selectionWeight: 1
+  _selectionWeight: 0.8
   _rewardDefinition:
     rid: 1776078908333490251
   _rewardDefinitions:

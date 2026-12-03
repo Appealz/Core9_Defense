@@ -16,8 +16,8 @@ MonoBehaviour:
   _displayName: Attack Speed
   _statType: 2
   _flatIncreasePerLevel: 0.05
-  _baseCost: 75
+  _baseCost: 450
   _costGrowth: 0
-  _costGrowthValue: 35
+  _costGrowthValue: 210
   _hasMaxLevel: 0
   _maxLevel: 1

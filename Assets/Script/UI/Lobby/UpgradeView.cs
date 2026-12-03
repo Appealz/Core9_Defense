@@ -67,7 +67,7 @@ public sealed class UpgradeView : MonoBehaviour
 
     public void Initialize() => Initialize(null);
 
-    public void Initialize(IReadOnlyList<TowerPartData> towers)
+    public void Initialize(IReadOnlyList<TowerPartData> towers, int flatStatCount = 3)
     {
         if (_initialized)
             return;
@@ -86,8 +86,11 @@ public sealed class UpgradeView : MonoBehaviour
             _towerItems[i].Clicked += HandleTowerClicked;
         }
 
-        InitializeRows(_flatRows);
-        InitializeRows(_rateRows);
+        if (flatStatCount > _flatRows.Length)
+            MakeUpgradeListScrollable((RectTransform)_flatRows[0].transform.parent);
+
+        InitializeRows(ref _flatRows, flatStatCount);
+        InitializeRows(ref _rateRows, _rateRows.Length);
     }
 
     private void ConfigureTowerItems(IReadOnlyList<TowerPartData> towers)
@@ -129,8 +132,9 @@ public sealed class UpgradeView : MonoBehaviour
         PermanentUpgradeTarget target,
         TowerType selectedTower,
         int balance,
-        UpgradeRowDisplayData[] flatRows,
-        UpgradeRowDisplayData[] rateRows)
+        IReadOnlyList<UpgradeRowDisplayData> flatRows,
+        IReadOnlyList<UpgradeRowDisplayData> rateRows,
+        CombatPowerResult? combatPower = null)
     {
         bool coreSelected = target == PermanentUpgradeTarget.Core;
         _currencyText.text = balance.ToString("N0");
@@ -140,6 +144,11 @@ public sealed class UpgradeView : MonoBehaviour
         _towerTabText.color = coreSelected ? Color.white : Color.black;
         _towerSelectorRoot.SetActive(!coreSelected);
         _targetNameText.text = coreSelected ? "ALL TOWERS" : selectedTower.ToString().ToUpperInvariant();
+        if (!coreSelected && combatPower is CombatPowerResult stats)
+        {
+            _targetNameText.text += $"   CP {stats.DisplayValue:N0}" +
+                $"   CRIT {stats.CriticalChance * 100f:0.##}%   CRIT DMG {stats.CriticalDamageMultiplier * 100f:0.##}%";
+        }
 
         for (int i = 0; i < _towerItems.Length; i++)
             _towerItems[i].SetSelected(_towerItems[i].TowerType == selectedTower);
@@ -148,8 +157,19 @@ public sealed class UpgradeView : MonoBehaviour
         RenderRows(_rateRows, rateRows);
     }
 
-    private void InitializeRows(UpgradeRowView[] rows)
+    private void InitializeRows(ref UpgradeRowView[] rows, int statCount)
     {
+        int originalCount = rows.Length;
+        if (statCount > originalCount)
+            Array.Resize(ref rows, statCount);
+
+        for (int i = originalCount; i < rows.Length; i++)
+        {
+            UpgradeRowView previous = rows[i - 1];
+            rows[i] = Instantiate(previous, previous.transform.parent, false);
+            rows[i].transform.SetSiblingIndex(previous.transform.GetSiblingIndex() + 1);
+        }
+
         for (int i = 0; i < rows.Length; i++)
         {
             rows[i].Initialize();
@@ -157,12 +177,44 @@ public sealed class UpgradeView : MonoBehaviour
         }
     }
 
-    private static void RenderRows(UpgradeRowView[] rowViews, UpgradeRowDisplayData[] rows)
+    private static void MakeUpgradeListScrollable(RectTransform content)
     {
-        int count = Mathf.Min(rowViews.Length, rows.Length);
+        var viewportObject = new GameObject(
+            "UpgradeListViewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+        var viewport = (RectTransform)viewportObject.transform;
+        viewport.SetParent(content.parent, false);
+        viewport.SetSiblingIndex(content.GetSiblingIndex());
+        viewport.anchorMin = content.anchorMin;
+        viewport.anchorMax = content.anchorMax;
+        viewport.offsetMin = content.offsetMin;
+        viewport.offsetMax = content.offsetMax;
+        viewportObject.GetComponent<Image>().color = Color.clear;
 
-        for (int i = 0; i < count; i++)
-            rowViews[i].Render(rows[i]);
+        content.SetParent(viewport, false);
+        content.anchorMin = Vector2.up;
+        content.anchorMax = Vector2.one;
+        content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = Vector2.zero;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var scroll = viewportObject.GetComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 35f;
+    }
+
+    private static void RenderRows(UpgradeRowView[] rowViews, IReadOnlyList<UpgradeRowDisplayData> rows)
+    {
+        for (int i = 0; i < rowViews.Length; i++)
+        {
+            bool visible = i < rows.Count && !string.IsNullOrEmpty(rows[i].DisplayName);
+            rowViews[i].gameObject.SetActive(visible);
+            if (visible)
+                rowViews[i].Render(rows[i]);
+        }
     }
 
     private void HandleTowerClicked(TowerType towerType) => TowerClicked?.Invoke(towerType);

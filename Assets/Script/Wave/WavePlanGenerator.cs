@@ -267,7 +267,9 @@ public sealed class WavePlanGenerator
                 _settings.SpawnSchedule.SpawnIntervalMultiplierPerWave,
                 waveNumber - 1);
         float spawnInterval = waveNumber == 1
-            ? _settings.SpawnSchedule.SpawnInterval
+            ? (_settings.SpawnSchedule.HasWave1SpawnIntervalOverride
+                ? _settings.SpawnSchedule.Wave1SpawnIntervalOverride
+                : _settings.SpawnSchedule.SpawnInterval)
             : Math.Max(
                 _settings.SpawnSchedule.MinimumSpawnInterval,
                 scaledSpawnInterval);

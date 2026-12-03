@@ -122,7 +122,8 @@ namespace Core9.DataTables.Editor
                 I("BaseCost"), S("CostGrowth"), N("CostGrowthValue"), B("HasMaxLevel"), I("MaxLevel")),
             new DataTableSchema("Tower_Table.xlsx", "PersistentUpgrade", new[] { "StatType" },
                 I("index"), S("StatType"), N("FlatPerLevel"), N("RatePerLevel"), I("FlatBaseCost"),
-                I("FlatCostPerLevel"), I("RateBaseCost"), I("RateCostPerLevel"), I("RateUnlockFlatLevel")),
+                I("FlatCostPerLevel"), I("RateBaseCost"), I("RateCostPerLevel"), I("RateUnlockFlatLevel"),
+                I("FlatMaxLevel"), S("FlatPrerequisite"), I("FlatPrerequisiteLevel")),
 
             new DataTableSchema("Wave_Table.xlsx", "WaveEnemies", new[] { "EnemyId" },
                 I("index"), S("EnemyId"), S("EnemyType"), I("FirstWave"),
@@ -136,7 +137,7 @@ namespace Core9.DataTables.Editor
                 S("RequiredEnemyType", true), N("NormalWeight"), N("RangedWeight"), N("TankWeight"),
                 N("SplitWeight"), N("HealerWeight")),
             new DataTableSchema("Wave_Table.xlsx", "WaveSettings", new[] { "Group", "Setting" },
-                I("index"), S("Group"), S("Setting"), V("Value"))
+                I("index"), S("Group"), S("Setting"), V("Value", true))
         };
 
         private static DataTableColumnSchema S(string name, bool allowBlank = false) =>

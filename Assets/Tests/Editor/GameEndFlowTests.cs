@@ -45,6 +45,20 @@ public sealed class GameEndFlowTests
     }
 
     [Test]
+    public void RewardPolicy_StartWavePaysNothingBeforeThresholdAndUsesEligibleWaveCount()
+    {
+        var policy = new GameEndRewardPolicy(
+            baseCurrency: 20,
+            currencyPerWave: 5,
+            rewardStartWave: 5);
+
+        Assert.AreEqual(0, policy.CalculateCurrencyReward(1));
+        Assert.AreEqual(0, policy.CalculateCurrencyReward(4));
+        Assert.AreEqual(25, policy.CalculateCurrencyReward(5));
+        Assert.AreEqual(175, policy.CalculateCurrencyReward(35));
+    }
+
+    [Test]
     public void RewardSession_GrantsBaseAndAdBonusOnlyOnce()
     {
         var wallet = new MemoryWallet();

@@ -259,7 +259,7 @@ namespace Core9.DataTables.Editor
         private static void ValidateTowerValues(DataTableSet data, List<DataTableIssue> issues)
         {
             ValidateRange(data, issues, "Tower", "CriticalChance", 0d, 1d);
-            ValidateRange(data, issues, "Tower", "CriticalDamageMultiplier", 1d, double.MaxValue);
+            ValidateRange(data, issues, "Tower", "CriticalDamageMultiplier", 1d, TowerStats.CriticalDamageMultiplierCap);
             ValidateRange(data, issues, "Tower", "CriticalChanceCap", 0d, 1d);
             ValidateRange(data, issues, "Tower", "MinimumAttackInterval", double.Epsilon, double.MaxValue);
             ValidateRange(data, issues, "Tower", "MaxUpgradeLevel", 1d, int.MaxValue);
@@ -268,11 +268,14 @@ namespace Core9.DataTables.Editor
             ValidateRange(data, issues, "TowerGoldUpgrade", "BaseCost", 1d, int.MaxValue);
             ValidateRange(data, issues, "PersistentUpgrade", "FlatPerLevel", 0d, double.MaxValue);
             ValidateRange(data, issues, "PersistentUpgrade", "RatePerLevel", 0d, double.MaxValue);
-            ValidateRange(data, issues, "PersistentUpgrade", "FlatBaseCost", 1d, int.MaxValue);
+            ValidateRange(data, issues, "PersistentUpgrade", "FlatBaseCost", 0d, int.MaxValue);
             ValidateRange(data, issues, "PersistentUpgrade", "FlatCostPerLevel", 0d, int.MaxValue);
-            ValidateRange(data, issues, "PersistentUpgrade", "RateBaseCost", 1d, int.MaxValue);
+            ValidateRange(data, issues, "PersistentUpgrade", "RateBaseCost", 0d, int.MaxValue);
             ValidateRange(data, issues, "PersistentUpgrade", "RateCostPerLevel", 0d, int.MaxValue);
-            ValidateRange(data, issues, "PersistentUpgrade", "RateUnlockFlatLevel", 1d, int.MaxValue);
+            ValidateRange(data, issues, "PersistentUpgrade", "RateUnlockFlatLevel", 0d, int.MaxValue);
+            ValidateRange(data, issues, "PersistentUpgrade", "FlatMaxLevel", 0d, int.MaxValue);
+            ValidateRange(data, issues, "PersistentUpgrade", "FlatPrerequisiteLevel", 0d, int.MaxValue);
+            ValidatePersistentUpgradeRules(data, issues);
 
             if (data.TryGetSheet("Tower_Table.xlsx", "TowerGoldUpgrade", out DataTableSheet goldSheet))
             {
@@ -327,6 +330,42 @@ namespace Core9.DataTables.Editor
             }
         }
 
+        private static void ValidatePersistentUpgradeRules(DataTableSet data, List<DataTableIssue> issues)
+        {
+            const string table = "PersistentUpgrade";
+            if (!data.TryGetSheet("Tower_Table.xlsx", table, out DataTableSheet sheet))
+                return;
+
+            string[] rateColumns = { "RatePerLevel", "RateBaseCost", "RateCostPerLevel", "RateUnlockFlatLevel" };
+            foreach (DataTableRow row in sheet.Rows)
+            {
+                string stat = row.GetValue("StatType");
+                string prerequisite = row.GetValue("FlatPrerequisite");
+                bool noPrerequisite = prerequisite == nameof(PermanentUpgradePrerequisite.None);
+                if (!noPrerequisite && prerequisite != nameof(PermanentUpgradePrerequisite.BaseStats) &&
+                    prerequisite != nameof(PermanentUpgradePrerequisite.CriticalChance))
+                {
+                    AddError(issues, table, stat, "FlatPrerequisite", "Unknown Flat prerequisite.");
+                }
+
+                if (int.TryParse(row.GetValue("FlatPrerequisiteLevel"), out int level) && (level == 0) != noPrerequisite)
+                {
+                    AddError(issues, table, stat, "FlatPrerequisiteLevel",
+                        "Use zero with None and a positive level with a prerequisite.");
+                }
+
+                if (stat is nameof(TowerStatType.CriticalChance) or nameof(TowerStatType.CriticalDamage))
+                {
+                    foreach (string column in rateColumns)
+                        ValidateCellRange(row, issues, table, column, 0d, 0d);
+                }
+                else
+                {
+                    ValidateCellRange(row, issues, table, "RateUnlockFlatLevel", 1d, int.MaxValue);
+                }
+            }
+        }
+
         private static void ValidateApplyDomainValues(DataTableSet data, List<DataTableIssue> issues)
         {
             ValidateRequiredSettingRows(data, issues);
@@ -370,7 +409,7 @@ namespace Core9.DataTables.Editor
             RequireValues(data, issues, "GameConfig_Table.xlsx", "GameSettings", "Setting",
                 "InitialTowerSlotNumber", "StartingTowerId");
             RequireValues(data, issues, "GameConfig_Table.xlsx", "EconomySettings", "Setting",
-                "ScorePerEnemy", "BaseCoins", "CoinsPerWave", "EarlyExitCoinsPenaltyRate",
+                "ScorePerEnemy", "BaseCoins", "CoinsPerWave", "CoinRewardStartWave", "EarlyExitCoinsPenaltyRate",
                 "SpawnIntervalMin", "SpawnIntervalMax", "MaxActiveGems", "RewardMin", "RewardMax",
                 "EnemyGoldGrowthRate", "EnemyGoldGrowthStartWave");
             RequireValues(data, issues, "Gem_Table.xlsx", "GemSettings", "Setting",
@@ -522,6 +561,7 @@ namespace Core9.DataTables.Editor
                 ["DamageMultiplierPerStep"] = 0.01d,
                 ["ReferenceEnemyCount"] = 2d,
                 ["ReferenceSpawnDuration"] = 0d,
+                ["Wave1SpawnIntervalOverride"] = 0d,
                 ["SpawnIntervalMultiplierPerWave"] = 0d,
                 ["MinimumSpawnInterval"] = 0d,
                 ["MaximumConsecutiveSameType"] = 1d
@@ -530,9 +570,18 @@ namespace Core9.DataTables.Editor
             foreach (DataTableRow row in settings.Rows)
             {
                 string setting = row.GetValue("Setting");
+                string rawValue = row.GetValue("Value");
+
+                if (string.IsNullOrWhiteSpace(rawValue))
+                {
+                    if (setting != "Wave1SpawnIntervalOverride")
+                        AddError(issues, "WaveSettings", setting, "Value", "Value is required.");
+
+                    continue;
+                }
 
                 if (!minimums.TryGetValue(setting, out double minimum) ||
-                    !double.TryParse(row.GetValue("Value"), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                    !double.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
                 {
                     continue;
                 }
@@ -630,6 +679,9 @@ namespace Core9.DataTables.Editor
 
                     if (setting == "EarlyExitCoinsPenaltyRate" && (value < 0d || value > 1d))
                         AddError(issues, "EconomySettings", setting, "Value", "Value must be between 0 and 1.");
+                    else if (setting == "CoinRewardStartWave" &&
+                             (value < 1d || Math.Abs(value - Math.Round(value)) > double.Epsilon))
+                        AddError(issues, "EconomySettings", setting, "Value", "Value must be a positive integer.");
                     else if (setting == "MaxActiveGems" && value != 1d)
                         AddError(issues, "EconomySettings", setting, "Value",
                             "Current FlyingGemService supports exactly one active gem.");
@@ -760,18 +812,22 @@ namespace Core9.DataTables.Editor
                 return;
 
             foreach (DataTableRow row in sheet.Rows)
-            {
-                if (!double.TryParse(row.GetValue(column), NumberStyles.Float,
-                        CultureInfo.InvariantCulture, out double value) ||
-                    double.IsNaN(value) || double.IsInfinity(value))
-                {
-                    continue;
-                }
+                ValidateCellRange(row, issues, sheetName, column, minimum, maximum);
+        }
 
-                if (value < minimum || value > maximum)
-                    AddError(issues, sheetName, GetBestId(row), column,
-                        $"Value must be between {minimum} and {maximum}.");
+        private static void ValidateCellRange(
+            DataTableRow row, List<DataTableIssue> issues, string sheetName, string column, double minimum, double maximum)
+        {
+            if (!double.TryParse(row.GetValue(column), NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out double value) ||
+                double.IsNaN(value) || double.IsInfinity(value))
+            {
+                return;
             }
+
+            if (value < minimum || value > maximum)
+                AddError(issues, sheetName, GetBestId(row), column,
+                    $"Value must be between {minimum} and {maximum}.");
         }
 
         private static void CheckSupportedColumn(

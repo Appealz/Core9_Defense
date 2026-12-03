@@ -15,28 +15,52 @@ MonoBehaviour:
   _definitions:
   - _statType: 0
     _displayName: Attack Damage
-    _flatAmountPerLevel: 1
+    _flatAmountPerLevel: 0.5
     _rateAmountPerLevel: 0.01
-    _flatBaseCost: 10
-    _flatCostPerLevel: 0
-    _rateBaseCost: 200
-    _rateCostPerLevel: 0
+    _flatBaseCost: 50
+    _flatCostPerLevel: 25
+    _rateBaseCost: 300
+    _rateCostPerLevel: 150
     _rateUnlockFlatLevel: 10
   - _statType: 2
     _displayName: Attack Speed
     _flatAmountPerLevel: 0.05
     _rateAmountPerLevel: 0.01
-    _flatBaseCost: 10
-    _flatCostPerLevel: 0
-    _rateBaseCost: 200
-    _rateCostPerLevel: 0
+    _flatBaseCost: 75
+    _flatCostPerLevel: 35
+    _rateBaseCost: 450
+    _rateCostPerLevel: 210
     _rateUnlockFlatLevel: 10
   - _statType: 1
     _displayName: Max HP
-    _flatAmountPerLevel: 2
+    _flatAmountPerLevel: 1
     _rateAmountPerLevel: 0.01
-    _flatBaseCost: 10
-    _flatCostPerLevel: 0
-    _rateBaseCost: 200
-    _rateCostPerLevel: 0
+    _flatBaseCost: 50
+    _flatCostPerLevel: 25
+    _rateBaseCost: 300
+    _rateCostPerLevel: 150
     _rateUnlockFlatLevel: 10
+  - _statType: 3
+    _displayName: Crit Chance
+    _flatAmountPerLevel: 0.0005
+    _rateAmountPerLevel: 0
+    _flatBaseCost: 0
+    _flatCostPerLevel: 0
+    _rateBaseCost: 0
+    _rateCostPerLevel: 0
+    _rateUnlockFlatLevel: 0
+    _flatMaxLevel: 1000
+    _flatPrerequisite: 1
+    _flatPrerequisiteLevel: 50
+  - _statType: 5
+    _displayName: Crit Damage
+    _flatAmountPerLevel: 0.0005
+    _rateAmountPerLevel: 0
+    _flatBaseCost: 0
+    _flatCostPerLevel: 0
+    _rateBaseCost: 0
+    _rateCostPerLevel: 0
+    _rateUnlockFlatLevel: 0
+    _flatMaxLevel: 800
+    _flatPrerequisite: 2
+    _flatPrerequisiteLevel: 100

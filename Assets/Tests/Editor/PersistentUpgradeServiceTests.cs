@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public sealed class PersistentUpgradeServiceTests
@@ -55,6 +56,164 @@ public sealed class PersistentUpgradeServiceTests
             TowerType.Basic,
             TowerStatType.AttackSpeed,
             PermanentUpgradeKind.Rate));
+    }
+
+    [Test]
+    public void CriticalUnlocks_UseOnlyFlatLevelsForTheSelectedTarget()
+    {
+        UseProductionDefinitions();
+        const string core = "Core9.PersistentUpgrade.Core";
+        const string basic = "Core9.PersistentUpgrade.Tower.Basic";
+        const string rapid = "Core9.PersistentUpgrade.Tower.Rapid";
+        _store.SetLevel($"{core}.AttackDamage.Flat", 50);
+        _store.SetLevel($"{basic}.AttackSpeed.Flat", 50);
+        _store.SetLevel($"{rapid}.MaxHp.Flat", 50);
+        _store.SetLevel($"{basic}.AttackDamage.Rate", 50);
+
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Basic, TowerStatType.CriticalChance), Is.False);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalChance), Is.False);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Rapid, TowerStatType.CriticalChance), Is.False);
+
+        _store.SetLevel($"{basic}.AttackDamage.Flat", 50);
+        _store.SetLevel($"{basic}.MaxHp.Flat", 49);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalChance), Is.False);
+
+        _store.SetLevel($"{basic}.MaxHp.Flat", 50);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalChance), Is.True);
+        _store.SetLevel($"{basic}.CriticalChance.Flat", 10);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalChance, PermanentUpgradeKind.Rate), Is.False);
+        _store.SetLevel($"{basic}.CriticalChance.Flat", 99);
+        _store.SetLevel($"{basic}.CriticalChance.Rate", 1);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalDamage), Is.False);
+
+        _store.SetLevel($"{basic}.CriticalChance.Flat", 100);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Basic, TowerStatType.CriticalDamage), Is.True);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, TowerType.Rapid, TowerStatType.CriticalDamage), Is.False);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalDamage), Is.False);
+    }
+
+    [Test]
+    public void EveryTowerAndCore_HaveIndependentCriticalPrerequisites()
+    {
+        UseProductionDefinitions();
+        foreach (TowerType tower in Enum.GetValues(typeof(TowerType)))
+        {
+            string key = $"Core9.PersistentUpgrade.Tower.{tower}";
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, tower, TowerStatType.CriticalChance), Is.False);
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, tower, TowerStatType.CriticalDamage), Is.False);
+            _store.SetLevel($"{key}.AttackDamage.Flat", 50);
+            _store.SetLevel($"{key}.AttackSpeed.Flat", 50);
+            _store.SetLevel($"{key}.MaxHp.Flat", 50);
+            _store.SetLevel($"{key}.CriticalChance.Flat", 100);
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, tower, TowerStatType.CriticalChance), Is.True);
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Tower, tower, TowerStatType.CriticalDamage), Is.True);
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, tower, TowerStatType.CriticalChance), Is.False);
+            Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, tower, TowerStatType.CriticalDamage), Is.False);
+        }
+    }
+
+    [TestCase(TowerStatType.CriticalChance)]
+    [TestCase(TowerStatType.CriticalDamage)]
+    public void CriticalRate_IsUnsupportedEvenWithPriceOrStoredLevels(TowerStatType stat)
+    {
+        var definition = new PersistentUpgradeDefinition();
+        definition.Configure(stat, stat.ToString(), 0.0005f, 0.5f, 1, 1, 10);
+        _catalog.Configure(new List<PersistentUpgradeDefinition> { definition });
+        string key = $"Core9.PersistentUpgrade.Core.{stat}";
+        _store.SetLevel($"{key}.Flat", 100);
+        _store.SetLevel($"{key}.Rate", 5);
+
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Basic, stat, PermanentUpgradeKind.Rate), Is.False);
+        Assert.That(_service.TryPurchase(PermanentUpgradeTarget.Core, TowerType.Basic, stat, PermanentUpgradeKind.Rate), Is.False);
+        Assert.That(_wallet.Balance, Is.EqualTo(5000));
+        var modifiers = new TowerStatModifiers();
+        Assert.That(_service.TryLoadModifiers(PermanentUpgradeTarget.Core, TowerType.Basic, modifiers), Is.True);
+        Assert.That(modifiers.GetPercent(stat), Is.Zero);
+        Assert.That(modifiers.GetFlat(stat), Is.EqualTo(0.05f).Within(1e-6f));
+        Assert.That(_store.GetLevel($"{key}.Rate"), Is.EqualTo(5));
+    }
+
+    [Test]
+    public void UnconfiguredCriticalPurchases_DoNotSpendCurrencyOrAdvanceLevels()
+    {
+        UseProductionDefinitions();
+        const string core = "Core9.PersistentUpgrade.Core";
+        _store.SetLevel($"{core}.AttackDamage.Flat", 50);
+        _store.SetLevel($"{core}.AttackSpeed.Flat", 50);
+        _store.SetLevel($"{core}.MaxHp.Flat", 50);
+        _store.SetLevel($"{core}.CriticalChance.Flat", 100);
+        int startingBalance = _wallet.Balance;
+
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalChance), Is.True);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalDamage), Is.True);
+        Assert.That(_service.TryPurchase(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalChance, PermanentUpgradeKind.Flat), Is.False);
+        Assert.That(_service.TryPurchase(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalChance, PermanentUpgradeKind.Rate), Is.False);
+        Assert.That(_service.TryPurchase(PermanentUpgradeTarget.Core, TowerType.Rapid, TowerStatType.CriticalDamage, PermanentUpgradeKind.Flat), Is.False);
+        Assert.That(_store.GetLevel($"{core}.CriticalChance.Flat"), Is.EqualTo(100));
+        Assert.That(_wallet.Balance, Is.EqualTo(startingBalance));
+    }
+
+    [TestCase(PermanentUpgradeTarget.Core, TowerStatType.CriticalChance, 1000, 0.5f)]
+    [TestCase(PermanentUpgradeTarget.Tower, TowerStatType.CriticalChance, 1000, 0.5f)]
+    [TestCase(PermanentUpgradeTarget.Core, TowerStatType.CriticalDamage, 800, 0.4f)]
+    [TestCase(PermanentUpgradeTarget.Tower, TowerStatType.CriticalDamage, 800, 0.4f)]
+    public void CriticalFlatPurchase_EnforcesTheCapAndPreservesStoredLevels(
+        PermanentUpgradeTarget target, TowerStatType stat, int cap, float maxBonus)
+    {
+        UseProductionDefinitions();
+        Assert.That(_catalog.TryGetDefinition(stat, out PersistentUpgradeDefinition production), Is.True);
+        Assert.That(production.FlatMaxLevel, Is.EqualTo(cap));
+        var definition = new PersistentUpgradeDefinition();
+        definition.Configure(stat, production.DisplayName, production.FlatAmountPerLevel, 0f, 10, 0, 0,
+            production.FlatMaxLevel, production.FlatPrerequisite, production.FlatPrerequisiteLevel);
+        _catalog.Configure(new List<PersistentUpgradeDefinition> { definition });
+        const TowerType tower = TowerType.Rapid;
+        string key = target == PermanentUpgradeTarget.Core
+            ? "Core9.PersistentUpgrade.Core"
+            : "Core9.PersistentUpgrade.Tower.Rapid";
+        bool Purchase() => _service.TryPurchase(target, tower, stat, PermanentUpgradeKind.Flat);
+
+        Assert.That(Purchase(), Is.False);
+        Assert.That(_wallet.Balance, Is.EqualTo(5000));
+        _store.SetLevel($"{key}.AttackDamage.Flat", 50);
+        _store.SetLevel($"{key}.AttackSpeed.Flat", 50);
+        _store.SetLevel($"{key}.MaxHp.Flat", 50);
+        _store.SetLevel($"{key}.CriticalChance.Flat", 100);
+        _store.SetLevel($"{key}.{stat}.Flat", cap - 1);
+
+        _wallet.BalanceChanged += _ => Assert.That(Purchase(), Is.False);
+        Assert.That(Purchase(), Is.True);
+        Assert.That(Purchase(), Is.False);
+        Assert.That(_store.GetLevel($"{key}.{stat}.Flat"), Is.EqualTo(cap));
+        Assert.That(_wallet.Balance, Is.EqualTo(4990));
+        Assert.That(definition.GetAccumulatedAmount(PermanentUpgradeKind.Flat, 1), Is.EqualTo(0.0005f));
+
+        _store.SetLevel($"{key}.{stat}.Flat", cap + 1);
+        var modifiers = new TowerStatModifiers();
+        Assert.That(_service.TryLoadModifiers(target, tower, modifiers), Is.True);
+        Assert.That(modifiers.GetFlat(stat), Is.EqualTo(maxBonus).Within(1e-6f));
+        Assert.That(_store.GetLevel($"{key}.{stat}.Flat"), Is.EqualTo(cap + 1));
+    }
+
+    [TestCase(TowerStatType.AttackDamage)]
+    [TestCase(TowerStatType.AttackSpeed)]
+    [TestCase(TowerStatType.MaxHp)]
+    public void ProductionRateGate_RequiresFlat10AndStillLoadsExistingRateLevels(TowerStatType stat)
+    {
+        UseProductionDefinitions();
+        const string core = "Core9.PersistentUpgrade.Core";
+        _store.SetLevel($"{core}.{stat}.Flat", 9);
+        _store.SetLevel($"{core}.{stat}.Rate", 1);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Basic, stat, PermanentUpgradeKind.Rate), Is.False);
+
+        var modifiers = new TowerStatModifiers();
+        Assert.That(_service.TryLoadModifiers(PermanentUpgradeTarget.Core, TowerType.Basic, modifiers), Is.True);
+        Assert.That(modifiers.GetPercent(stat), Is.EqualTo(0.01f));
+
+        _store.SetLevel($"{core}.{stat}.Flat", 10);
+        Assert.That(IsUnlocked(PermanentUpgradeTarget.Core, TowerType.Basic, stat, PermanentUpgradeKind.Rate), Is.True);
+        Assert.That(_service.TryPurchase(PermanentUpgradeTarget.Core, TowerType.Basic, stat, PermanentUpgradeKind.Rate), Is.True);
+        Assert.That(_store.GetLevel($"{core}.{stat}.Rate"), Is.EqualTo(2));
     }
 
     [Test]
@@ -265,6 +424,17 @@ public sealed class PersistentUpgradeServiceTests
             PlayerPrefs.Save();
         }
     }
+
+    private void UseProductionDefinitions()
+    {
+        var productionCatalog = AssetDatabase.LoadAssetAtPath<PersistentUpgradeCatalog>(
+            "Assets/Data/PermanentUpgrades/PersistentUpgradeCatalog.asset");
+        Assert.That(productionCatalog, Is.Not.Null);
+        _catalog.Configure(new List<PersistentUpgradeDefinition>(productionCatalog.Definitions));
+    }
+
+    private bool IsUnlocked(PermanentUpgradeTarget target, TowerType tower, TowerStatType stat,
+        PermanentUpgradeKind kind = PermanentUpgradeKind.Flat) => _service.IsUnlocked(target, tower, stat, kind);
 
     private void PurchaseLevels(
         PermanentUpgradeTarget target,

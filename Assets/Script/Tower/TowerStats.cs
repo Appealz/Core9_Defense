@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class TowerStats
 {
+    public const float CriticalDamageMultiplierCap = 2f;
+
     private readonly float _baseAttackDamage;
     private readonly float _baseMaxHp;
     private readonly float _baseAttackSpeed;
@@ -57,7 +59,7 @@ public class TowerStats
         _baseAttackRange = Mathf.Max(0f, partData.AttackRange);
         _baseCriticalChance = Mathf.Clamp01(partData.CriticalChance);
         _criticalChanceCap = Mathf.Clamp01(partData.CriticalChanceCap);
-        _baseCriticalDamageMultiplier = Mathf.Max(1f, partData.CriticalDamageMultiplier);
+        _baseCriticalDamageMultiplier = Mathf.Clamp(partData.CriticalDamageMultiplier, 1f, CriticalDamageMultiplierCap);
 
         ApplyModifiers(globalModifiers, coreGoldModifiers, null, typeModifiers);
     }
@@ -208,7 +210,7 @@ public class TowerStats
             TowerStatType.AttackSpeed => Mathf.Max(0.01f, value),
             TowerStatType.CriticalChance => Mathf.Clamp(value, 0f, _criticalChanceCap),
             TowerStatType.AttackRange => Mathf.Max(0f, value),
-            TowerStatType.CriticalDamage => Mathf.Max(1f, value),
+            TowerStatType.CriticalDamage => Mathf.Clamp(value, 1f, CriticalDamageMultiplierCap),
             _ => value
         };
     }

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerPartData
   _towerType: 3
   _towerName: BombMissile
-  _maxHp: 2
-  _attackDamage: 10
+  _maxHp: 10
+  _attackDamage: 12
   _attackRange: 20
-  _attackRate: 3
+  _attackRate: 2.5
   _criticalChance: 0
-  _criticalDamageMultiplier: 2
+  _criticalDamageMultiplier: 1.2
   _criticalChanceCap: 1
   _minimumAttackInterval: 0.05
   _sprite: {fileID: 2901242061184369422, guid: 153c120c6536f4542b66cb7df4f1f1f9, type: 3}
@@ -37,7 +37,7 @@ MonoBehaviour:
     - rid: 1776078617994592332
       type: {class: BombMissileAttackDefinition, ns: , asm: Assembly-CSharp}
       data:
-        _projectileSpeed: 7
+        _projectileSpeed: 8
         _projectileLifetime: 8
         _projectileCollisionRadius: 0.08
         _projectileSprite: {fileID: -5561890832025051401, guid: f2c76b5de9e10464092a2409d39c1cdf, type: 3}

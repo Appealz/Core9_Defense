@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerPartData
   _towerType: 0
   _towerName: basic
-  _maxHp: 5
+  _maxHp: 8
   _attackDamage: 5
   _attackRange: 10
   _attackRate: 0.5
   _criticalChance: 0
-  _criticalDamageMultiplier: 2
+  _criticalDamageMultiplier: 1.2
   _criticalChanceCap: 1
   _minimumAttackInterval: 0.05
   _sprite: {fileID: -5561890832025051401, guid: f2c76b5de9e10464092a2409d39c1cdf, type: 3}

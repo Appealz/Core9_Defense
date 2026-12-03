@@ -37,6 +37,7 @@ public sealed class PersistentUpgradeService
     private readonly IPersistentCurrencyWallet _wallet;
     private readonly IPersistentCurrencySpender _currencySpender;
     private readonly IPersistentUpgradeStore _store;
+    private bool _purchaseInProgress;
 
     public event Action ProgressChanged;
 
@@ -106,15 +107,37 @@ public sealed class PersistentUpgradeService
         TowerStatType statType,
         PermanentUpgradeKind kind)
     {
-        if (kind == PermanentUpgradeKind.Flat)
-            return true;
-
         return _catalog.TryGetDefinition(statType, out PersistentUpgradeDefinition definition) &&
-            GetLevel(
-                target,
-                towerType,
-                statType,
-                PermanentUpgradeKind.Flat) >= definition.RateUnlockFlatLevel;
+            IsUnlocked(target, towerType, definition, kind);
+    }
+
+    private bool IsUnlocked(
+        PermanentUpgradeTarget target,
+        TowerType towerType,
+        PersistentUpgradeDefinition definition,
+        PermanentUpgradeKind kind)
+    {
+        if (!definition.SupportsKind(kind))
+            return false;
+
+        bool MeetsFlatRequirement(TowerStatType requiredStat, int requiredLevel) =>
+            GetLevel(target, towerType, requiredStat, PermanentUpgradeKind.Flat) >= requiredLevel;
+
+        int requiredFlatLevel = definition.FlatPrerequisiteLevel;
+        bool statUnlocked = definition.FlatPrerequisite switch
+        {
+            PermanentUpgradePrerequisite.None => true,
+            PermanentUpgradePrerequisite.BaseStats =>
+                MeetsFlatRequirement(TowerStatType.AttackDamage, requiredFlatLevel) &&
+                MeetsFlatRequirement(TowerStatType.AttackSpeed, requiredFlatLevel) &&
+                MeetsFlatRequirement(TowerStatType.MaxHp, requiredFlatLevel),
+            PermanentUpgradePrerequisite.CriticalChance =>
+                MeetsFlatRequirement(TowerStatType.CriticalChance, requiredFlatLevel),
+            _ => false
+        };
+
+        return statUnlocked && (kind == PermanentUpgradeKind.Flat ||
+            MeetsFlatRequirement(definition.StatType, definition.RateUnlockFlatLevel));
     }
 
     public bool TryPurchase(
@@ -123,22 +146,31 @@ public sealed class PersistentUpgradeService
         TowerStatType statType,
         PermanentUpgradeKind kind)
     {
-        if (_currencySpender == null ||
+        if (_purchaseInProgress || _currencySpender == null ||
             !_catalog.TryGetDefinition(statType, out PersistentUpgradeDefinition definition) ||
-            !IsUnlocked(target, towerType, statType, kind))
+            !IsUnlocked(target, towerType, definition, kind))
         {
             return false;
         }
 
         int currentLevel = GetLevel(target, towerType, statType, kind);
-        int cost = definition.GetNextCost(kind, currentLevel);
-
-        if (_wallet.Balance < cost || !_currencySpender.TrySpend(cost))
+        if (!definition.TryGetNextCost(kind, currentLevel, out int cost) || _wallet.Balance < cost)
             return false;
 
-        _store.SetLevel(CreateKey(target, towerType, statType, kind), currentLevel + 1);
-        ProgressChanged?.Invoke();
-        return true;
+        _purchaseInProgress = true;
+        try
+        {
+            if (!_currencySpender.TrySpend(cost))
+                return false;
+
+            _store.SetLevel(CreateKey(target, towerType, statType, kind), currentLevel + 1);
+            ProgressChanged?.Invoke();
+            return true;
+        }
+        finally
+        {
+            _purchaseInProgress = false;
+        }
     }
 
     public void ResetAllLevels()
@@ -205,6 +237,9 @@ public sealed class PersistentUpgradeService
         PermanentUpgradeKind kind,
         TowerStatModifiers destination)
     {
+        if (!definition.SupportsKind(kind))
+            return true;
+
         int level = GetLevel(target, towerType, definition.StatType, kind);
         float amount = definition.GetAccumulatedAmount(kind, level);
 

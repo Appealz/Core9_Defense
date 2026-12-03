@@ -321,8 +321,10 @@ public sealed class CoreGoldUpgradeManagerTests
         method.Invoke(target, arguments);
     }
 
-    [Test]
-    public void TowerStats_CriticalDamageFlatModifier_ChangesActualCriticalDamage()
+    [TestCase(0.5f, 1.7f)]
+    [TestCase(1.5f, 2f)]
+    public void TowerStats_CriticalDamageFlatModifier_ChangesActualCriticalDamageUpToCap(
+        float bonus, float expectedMultiplier)
     {
         TowerPartData partData = ScriptableObject.CreateInstance<TowerPartData>();
         _createdObjects.Add(partData);
@@ -332,7 +334,7 @@ public sealed class CoreGoldUpgradeManagerTests
         serializedData.FindProperty("_attackRate").floatValue = 1f;
         serializedData.FindProperty("_criticalChance").floatValue = 1f;
         serializedData.FindProperty("_criticalChanceCap").floatValue = 1f;
-        serializedData.FindProperty("_criticalDamageMultiplier").floatValue = 2f;
+        serializedData.FindProperty("_criticalDamageMultiplier").floatValue = 1.2f;
         serializedData.FindProperty("_minimumAttackInterval").floatValue = 0.05f;
         serializedData.ApplyModifiedPropertiesWithoutUndo();
 
@@ -341,14 +343,14 @@ public sealed class CoreGoldUpgradeManagerTests
         Assert.That(coreGoldModifiers.TryAdd(
             TowerStatType.CriticalDamage,
             StatModifierType.Flat,
-            0.5f), Is.True);
+            bonus), Is.True);
         var stats = new TowerStats(partData, globalModifiers, coreGoldModifiers, null);
 
         float damage = stats.CalculateAttackDamage(0f, out bool isCritical);
 
         Assert.That(isCritical, Is.True);
-        Assert.That(stats.CriticalDamageMultiplier, Is.EqualTo(2.5f));
-        Assert.That(damage, Is.EqualTo(25f));
+        Assert.That(stats.CriticalDamageMultiplier, Is.EqualTo(expectedMultiplier).Within(1e-6f));
+        Assert.That(damage, Is.EqualTo(10f * expectedMultiplier).Within(1e-5f));
     }
 
     private CoreGoldUpgradeData CreateUpgradeData(

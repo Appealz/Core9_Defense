@@ -219,6 +219,7 @@ namespace Core9.DataTables.Editor
                         "ScorePerEnemy" => startData.Balance.Economy.ScorePerEnemy,
                         "BaseCoins" => startData.Balance.Economy.BaseCoins,
                         "CoinsPerWave" => startData.Balance.Economy.CoinsPerWave,
+                        "CoinRewardStartWave" => startData.Balance.Economy.CoinRewardStartWave,
                         "EarlyExitCoinsPenaltyRate" => startData.Balance.Economy.EarlyExitCoinsPenaltyRate,
                         "SpawnIntervalMin" => startData.Balance.FlyingGems.SpawnIntervalMin,
                         "SpawnIntervalMax" => startData.Balance.FlyingGems.SpawnIntervalMax,
@@ -564,6 +565,9 @@ namespace Core9.DataTables.Editor
                 Compare(row, report, "PersistentUpgrade", id, "RateBaseCost", GetField(definition, "_rateBaseCost"));
                 Compare(row, report, "PersistentUpgrade", id, "RateCostPerLevel", GetField(definition, "_rateCostPerLevel"));
                 Compare(row, report, "PersistentUpgrade", id, "RateUnlockFlatLevel", definition.RateUnlockFlatLevel);
+                Compare(row, report, "PersistentUpgrade", id, "FlatMaxLevel", definition.FlatMaxLevel);
+                Compare(row, report, "PersistentUpgrade", id, "FlatPrerequisite", definition.FlatPrerequisite);
+                Compare(row, report, "PersistentUpgrade", id, "FlatPrerequisiteLevel", definition.FlatPrerequisiteLevel);
             }
         }
 
@@ -683,6 +687,7 @@ namespace Core9.DataTables.Editor
                     "DamageMultiplierPerStep" => settings.Difficulty.DamageMultiplierPerStep,
                     "ReferenceEnemyCount" => settings.SpawnSchedule.ReferenceEnemyCount,
                     "ReferenceSpawnDuration" => settings.SpawnSchedule.ReferenceSpawnDuration,
+                    "Wave1SpawnIntervalOverride" => settings.SpawnSchedule.Wave1SpawnIntervalOverride,
                     "SpawnIntervalMultiplierPerWave" => settings.SpawnSchedule.SpawnIntervalMultiplierPerWave,
                     "MinimumSpawnInterval" => settings.SpawnSchedule.MinimumSpawnInterval,
                     "MaximumConsecutiveSameType" => settings.SpawnSchedule.MaximumConsecutiveSameType,
@@ -694,7 +699,14 @@ namespace Core9.DataTables.Editor
                 if (current == null)
                     AddError(report, "WaveSettings", setting, "Setting", "Unsupported wave setting.");
                 else
-                    Compare(row, report, "WaveSettings", setting, "Value", current);
+                    Compare(
+                        row,
+                        report,
+                        "WaveSettings",
+                        setting,
+                        "Value",
+                        current,
+                        setting == "Wave1SpawnIntervalOverride" ? "0" : null);
             }
         }
 
@@ -812,7 +824,8 @@ namespace Core9.DataTables.Editor
             string table,
             string id,
             string property,
-            object current)
+            object current,
+            string blankExcelValue = null)
         {
             DataTableCell cell = row.GetCell(property);
 
@@ -820,7 +833,9 @@ namespace Core9.DataTables.Editor
                 return;
 
             string currentValue = Format(current);
-            string excelValue = cell.RawValue ?? string.Empty;
+            string excelValue = cell.IsBlank && blankExcelValue != null
+                ? blankExcelValue
+                : cell.RawValue ?? string.Empty;
             bool changed = !ValuesEqual(currentValue, excelValue);
             report.Entries.Add(new DataTableDiffEntry(table, id, property, currentValue, excelValue, changed));
         }

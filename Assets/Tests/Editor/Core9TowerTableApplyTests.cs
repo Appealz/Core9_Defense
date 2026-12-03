@@ -262,6 +262,9 @@ public sealed class Core9TowerTableApplyTests
         Assert.That(data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgrade", out DataTableSheet persistent), Is.True);
         persistent.Rows.Single(row => row.GetValue("StatType") == "AttackDamage")
             .GetCell("FlatBaseCost").RawValue = "11";
+        DataTableRow critDamage = persistent.Rows.Single(row => row.GetValue("StatType") == "CriticalDamage");
+        critDamage.GetCell("FlatPrerequisite").RawValue = "BaseStats";
+        critDamage.GetCell("FlatPrerequisiteLevel").RawValue = "110";
 
         TowerTableApplyPreview preview = Core9TowerTableApplyService.CreatePreview(data, _startData);
         TowerTableApplyResult result = Core9TowerTableApplyService.Apply(
@@ -269,10 +272,22 @@ public sealed class Core9TowerTableApplyTests
         TowerTableApplyPreview after = Core9TowerTableApplyService.CreatePreview(data, _startData);
 
         Assert.That(result.Succeeded, Is.True, FormatIssues(result));
-        Assert.That(result.ChangedCount, Is.EqualTo(4));
+        Assert.That(result.ChangedCount, Is.EqualTo(6));
         Assert.That(after.Report.Entries.Any(entry => entry.Changed && IsTowerTable(entry.Table)), Is.False,
             FormatChanges(after.Report));
         Assert.That(_basicTower.AttackDefinition.GetType(), Is.EqualTo(typeof(SingleProjectileAttackDefinition)));
+    }
+
+    [Test]
+    public void Preview_RejectsRateForCriticalUpgrades()
+    {
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+        Assert.That(data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgrade", out DataTableSheet persistent), Is.True);
+        persistent.Rows.Single(row => row.GetValue("StatType") == "CriticalChance")
+            .GetCell("RatePerLevel").RawValue = "0.01";
+
+        TowerTableApplyPreview preview = Core9TowerTableApplyService.CreatePreview(data, _startData);
+        Assert.That(preview.Report.ErrorCount, Is.GreaterThan(0));
     }
 
     private DataTableSet WithBasicAttackDamage(string value)

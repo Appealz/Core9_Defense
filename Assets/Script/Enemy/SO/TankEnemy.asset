@@ -16,13 +16,13 @@ MonoBehaviour:
   _retreatDelay: 5
   _retreatMoveSpeed: 8
   _retreatExitMargin: 1
-  _maxHp: 20
+  _maxHp: 24
   _moveSpeed: 1
-  _attackDamage: 2
+  _attackDamage: 3
   _attackRange: 1
   _attackCooldown: 0
-  _goldReward: 5
-  _experienceReward: 1
+  _goldReward: 7
+  _experienceReward: 2
   _sprite: {fileID: 2335624883180704712, guid: 1eff0d04a07c8e643ba608970aef2673, type: 3}
   _movementDefinition:
     rid: 1776079154296913996

@@ -25,11 +25,13 @@ public sealed class GameEndRewardPolicy
     public int ScorePerEnemy { get; }
     public int BaseCurrency { get; }
     public int CurrencyPerWave { get; }
+    public int RewardStartWave { get; }
 
     public GameEndRewardPolicy(
         int scorePerEnemy = 100,
         int baseCurrency = 30,
-        int currencyPerWave = 10)
+        int currencyPerWave = 10,
+        int rewardStartWave = 1)
     {
         if (scorePerEnemy < 0)
             throw new ArgumentOutOfRangeException(nameof(scorePerEnemy));
@@ -40,16 +42,21 @@ public sealed class GameEndRewardPolicy
         if (currencyPerWave < 0)
             throw new ArgumentOutOfRangeException(nameof(currencyPerWave));
 
+        if (rewardStartWave < 1)
+            throw new ArgumentOutOfRangeException(nameof(rewardStartWave));
+
         ScorePerEnemy = scorePerEnemy;
         BaseCurrency = baseCurrency;
         CurrencyPerWave = currencyPerWave;
+        RewardStartWave = rewardStartWave;
     }
 
     public GameEndRewardPolicy(EconomyBalanceData balance)
         : this(
             balance != null ? balance.ScorePerEnemy : throw new ArgumentNullException(nameof(balance)),
             balance.BaseCoins,
-            balance.CoinsPerWave)
+            balance.CoinsPerWave,
+            balance.CoinRewardStartWave)
     {
     }
 
@@ -64,7 +71,14 @@ public sealed class GameEndRewardPolicy
     public int CalculateCurrencyReward(int reachedWave)
     {
         int safeWave = Math.Max(1, reachedWave);
-        return (int)Math.Min(int.MaxValue, (long)BaseCurrency + (long)safeWave * CurrencyPerWave);
+        int rewardedWaveCount = safeWave - RewardStartWave + 1;
+
+        if (rewardedWaveCount <= 0)
+            return 0;
+
+        return (int)Math.Min(
+            int.MaxValue,
+            (long)BaseCurrency + (long)rewardedWaveCount * CurrencyPerWave);
     }
 
     public EarlyExitRewardQuote CalculateEarlyExitReward(int reachedWave, float penaltyRate)

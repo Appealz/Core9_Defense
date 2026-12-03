@@ -16,8 +16,8 @@ MonoBehaviour:
   _displayName: Attack Damage
   _statType: 0
   _flatIncreasePerLevel: 1
-  _baseCost: 50
+  _baseCost: 300
   _costGrowth: 0
-  _costGrowthValue: 25
+  _costGrowthValue: 150
   _hasMaxLevel: 0
   _maxLevel: 1
