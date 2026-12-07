@@ -1,11 +1,12 @@
 using System;
 using Cysharp.Threading.Tasks;
 
-public sealed class GameEndPresenter : IDisposable
+public sealed class GameEndPresenter : IDisposable, IUpdatable
 {
     private readonly GameEndView _view;
     private readonly GameEndFlowManager _flowManager;
     private readonly GameStateManager _gameStateManager;
+    private int _lastCooldown = -1;
 
     public GameEndPresenter(
         GameEndView view,
@@ -30,11 +31,13 @@ public sealed class GameEndPresenter : IDisposable
     private void HandleGameOverReady(GameRunSnapshot snapshot, bool canContinue)
     {
         _view.ShowGameOver(snapshot, canContinue);
+        RefreshCooldown();
     }
 
     private void HandleResultReady(GameRunSnapshot snapshot, int totalReward, bool canDoubleReward)
     {
         _view.ShowResult(snapshot, totalReward, canDoubleReward);
+        RefreshCooldown();
     }
 
     private void HandleStateChanged(GameState previousState, GameState nextState)
@@ -45,8 +48,8 @@ public sealed class GameEndPresenter : IDisposable
 
     private void HandleContinueClicked()
     {
-        _view.SetBusy(true);
         _flowManager.ContinueAsync().Forget();
+        _view.SetBusy(_flowManager.IsBusy);
     }
 
     private void HandleFinishClicked()
@@ -57,8 +60,8 @@ public sealed class GameEndPresenter : IDisposable
 
     private void HandleDoubleRewardClicked()
     {
-        _view.SetBusy(true);
         _flowManager.DoubleRewardAsync().Forget();
+        _view.SetBusy(_flowManager.IsBusy);
     }
 
     private void HandleRestartClicked()
@@ -71,6 +74,22 @@ public sealed class GameEndPresenter : IDisposable
     {
         _view.SetBusy(true);
         _flowManager.GoToMainMenu();
+    }
+
+    public void Update(float _)
+    {
+        if (_flowManager.IsBusy ||
+            (_gameStateManager.CurrentState != GameState.GameOver && _gameStateManager.CurrentState != GameState.GameResult))
+            return;
+
+        if (_lastCooldown != _flowManager.AdCooldownRemainingSeconds)
+            RefreshCooldown();
+    }
+
+    private void RefreshCooldown()
+    {
+        _lastCooldown = _flowManager.AdCooldownRemainingSeconds;
+        _view.SetAdCooldown(_lastCooldown);
     }
 
     public void Dispose()

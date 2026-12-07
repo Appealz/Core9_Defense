@@ -700,8 +700,8 @@ namespace Core9.DataTables.Editor
 
                     if (setting == "EarlyExitCoinsPenaltyRate" && (value < 0d || value > 1d))
                         AddError(issues, "EconomySettings", setting, "Value", "Value must be between 0 and 1.");
-                    else if (setting == "CoinRewardStartWave" &&
-                             (value < 1d || Math.Abs(value - Math.Round(value)) > double.Epsilon))
+                    else if ((setting is "CoinRewardStartWave" or "RewardedAdCooldownSeconds") &&
+                             (!double.IsFinite(value) || value < 1d || value > int.MaxValue || value != Math.Truncate(value)))
                         AddError(issues, "EconomySettings", setting, "Value", "Value must be a positive integer.");
                     else if (setting == "MaxActiveGems" && value != 1d)
                         AddError(issues, "EconomySettings", setting, "Value",

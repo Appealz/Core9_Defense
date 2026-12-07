@@ -773,6 +773,14 @@ MonoBehaviour:
     m_Localized: Base checkpoint
     m_Metadata:
       m_Items: []
+  - m_Id: 1220526246563846
+    m_Localized: "Early exit  \xB7  Score {0:N0}  \xB7  Wave {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563847
+    m_Localized: Ad available in {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

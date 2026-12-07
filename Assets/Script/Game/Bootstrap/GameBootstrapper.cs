@@ -371,7 +371,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
             _runScoreCounter,
             gameEndRewardPolicy,
             persistentCurrencyWallet,
-            new MockRewardedAdService(),
+            new CooldownRewardedAdService(new MockRewardedAdService(),
+                RewardedAdCooldown.Shared, balanceCatalog.Economy.RewardedAdCooldownSeconds),
             combatCleanupService,
             _gameTimePauseService,
             balanceCatalog.Economy.EarlyExitCoinsPenaltyRate,
@@ -486,6 +487,7 @@ public sealed class GameBootstrapper : SceneBootstrapper
         Register(combatLayoutCoordinator);
         Register(_flyingGemService);
         Register(gameManager);
+        Register(_gameEndPresenter);
 
         Canvas.ForceUpdateCanvases();
 

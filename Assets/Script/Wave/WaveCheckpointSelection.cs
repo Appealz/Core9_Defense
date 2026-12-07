@@ -23,7 +23,7 @@ public readonly struct WaveStartOption
 
 public sealed class WaveCheckpointSelection
 {
-    public const bool PlayerStartsEnabled = false;
+    public const bool PlayerStartsEnabled = true;
 
     private readonly HighestWaveProgress _highestWave;
     private readonly IWaveCheckpointStore _store;

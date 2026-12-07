@@ -755,6 +755,14 @@ MonoBehaviour:
     m_Key: checkpoint.base
     m_Metadata:
       m_Items: []
+  - m_Id: 1220526246563846
+    m_Key: result.earlyExitSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563847
+    m_Key: result.adCooldown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

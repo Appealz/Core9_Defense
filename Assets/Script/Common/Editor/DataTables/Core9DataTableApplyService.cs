@@ -135,7 +135,8 @@ namespace Core9.DataTables.Editor
                 ["BaseCoins"] = "_baseCoins",
                 ["CoinsPerWave"] = "_coinsPerWave",
                 ["CoinRewardStartWave"] = "_coinRewardStartWave",
-                ["EarlyExitCoinsPenaltyRate"] = "_earlyExitCoinsPenaltyRate"
+                ["EarlyExitCoinsPenaltyRate"] = "_earlyExitCoinsPenaltyRate",
+                ["RewardedAdCooldownSeconds"] = "_rewardedAdCooldownSeconds"
             };
 
         private static readonly IReadOnlyDictionary<string, string> GemPropertyPaths =

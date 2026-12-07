@@ -23,13 +23,17 @@ public sealed class GameEndFlowManager : IDisposable
 
     private GameRunSnapshot _currentSnapshot;
     private GameEndRewardSession _rewardSession;
-    private GameEndRewardSession _earlyExitRewardSession;
     private bool _isBusy;
+    private bool _disposed;
 
     public event Action<GameRunSnapshot, bool> GameOverReady;
     public event Action<GameRunSnapshot, int, bool> ResultReady;
 
     public bool IsBusy => _isBusy;
+    public int AdCooldownRemainingSeconds => (_rewardedAdService as CooldownRewardedAdService)?.RemainingSeconds ?? 0;
+    private bool CanContinue => !_runState.ContinueUsed && _towerManager.CanRestoreLastDestroyedTower;
+    private bool CanDoubleReward => !_currentSnapshot.IsEarlyExit && _rewardSession != null &&
+        _rewardSession.BaseReward > 0 && !_rewardSession.IsAdBonusGranted;
 
     public GameEndFlowManager(
         GameStateManager gameStateManager,
@@ -68,14 +72,13 @@ public sealed class GameEndFlowManager : IDisposable
         _currentSnapshot = CreateSnapshot();
         GameOverReady?.Invoke(
             _currentSnapshot,
-            !_runState.ContinueUsed && _towerManager.CanRestoreLastDestroyedTower);
+            CanContinue);
     }
 
     public async UniTask ContinueAsync()
     {
-        if (_isBusy || _runState.ContinueUsed ||
-            _gameStateManager.CurrentState != GameState.GameOver ||
-            !_towerManager.CanRestoreLastDestroyedTower)
+        if (_disposed || _isBusy || !CanContinue || AdCooldownRemainingSeconds > 0 ||
+            _gameStateManager.CurrentState != GameState.GameOver)
         {
             return;
         }
@@ -86,7 +89,7 @@ public sealed class GameEndFlowManager : IDisposable
         {
             bool rewardEarned = await _rewardedAdService.ShowAsync(ContinuePlacementId);
 
-            if (!rewardEarned)
+            if (_disposed || !rewardEarned)
                 return;
 
             _combatCleanupService.ClearForWaveRestart();
@@ -101,18 +104,18 @@ public sealed class GameEndFlowManager : IDisposable
         {
             _isBusy = false;
 
-            if (_gameStateManager.CurrentState == GameState.GameOver)
+            if (!_disposed && _gameStateManager.CurrentState == GameState.GameOver)
             {
                 GameOverReady?.Invoke(
                     _currentSnapshot,
-                    !_runState.ContinueUsed && _towerManager.CanRestoreLastDestroyedTower);
+                    CanContinue);
             }
         }
     }
 
     public void FinishRun()
     {
-        if (_isBusy || _gameStateManager.CurrentState != GameState.GameOver)
+        if (_isBusy || _rewardSession != null || _gameStateManager.CurrentState != GameState.GameOver)
             return;
 
         _currentSnapshot = CreateSnapshot();
@@ -122,13 +125,13 @@ public sealed class GameEndFlowManager : IDisposable
         if (!_gameManager.ShowGameResult())
             return;
 
-        ResultReady?.Invoke(_currentSnapshot, _rewardSession.TotalGranted, true);
+        ResultReady?.Invoke(_currentSnapshot, _rewardSession.TotalGranted, CanDoubleReward);
     }
 
     public async UniTask DoubleRewardAsync()
     {
-        if (_isBusy || _gameStateManager.CurrentState != GameState.GameResult ||
-            _rewardSession == null || _rewardSession.IsAdBonusGranted)
+        if (_disposed || _isBusy || !CanDoubleReward || AdCooldownRemainingSeconds > 0 ||
+            _gameStateManager.CurrentState != GameState.GameResult)
         {
             return;
         }
@@ -139,16 +142,14 @@ public sealed class GameEndFlowManager : IDisposable
         {
             bool rewardEarned = await _rewardedAdService.ShowAsync(DoubleRewardPlacementId);
 
-            if (rewardEarned)
+            if (!_disposed && rewardEarned)
                 _rewardSession.GrantAdBonus();
         }
         finally
         {
             _isBusy = false;
-            ResultReady?.Invoke(
-                _currentSnapshot,
-                _rewardSession.TotalGranted,
-                !_rewardSession.IsAdBonusGranted);
+            if (!_disposed)
+                ResultReady?.Invoke(_currentSnapshot, _rewardSession.TotalGranted, CanDoubleReward);
         }
     }
 
@@ -170,12 +171,12 @@ public sealed class GameEndFlowManager : IDisposable
 
     public bool RestartFromPause()
     {
-        return TryFinishEarlyExit(BattleSceneName);
+        return TryFinishEarlyExit();
     }
 
     public bool GoToMainMenuFromPause()
     {
-        return TryFinishEarlyExit(MainMenuSceneName);
+        return TryFinishEarlyExit();
     }
 
     public EarlyExitRewardQuote GetEarlyExitRewardQuote()
@@ -186,25 +187,22 @@ public sealed class GameEndFlowManager : IDisposable
             _earlyExitPenaltyRate);
     }
 
-    private bool TryFinishEarlyExit(string sceneName)
+    private bool TryFinishEarlyExit()
     {
-        if (_isBusy || _earlyExitRewardSession != null ||
-            _gameStateManager.CurrentState != GameState.Paused)
-        {
+        if (_disposed || _isBusy || _rewardSession != null || _gameStateManager.CurrentState != GameState.Paused)
             return false;
-        }
 
-        _isBusy = true;
         EarlyExitRewardQuote quote = GetEarlyExitRewardQuote();
-        _earlyExitRewardSession = new GameEndRewardSession(_wallet, quote.ReceivedCoins);
+        _currentSnapshot = new GameRunSnapshot(
+            _scoreCounter.Score, _gameManager.ReachedWave, quote.ReceivedCoins,
+            _gameManager.StartWave, _gameManager.ClearedWaveCount, isEarlyExit: true);
+        _rewardSession = new GameEndRewardSession(_wallet, quote.ReceivedCoins);
+        _rewardSession.GrantBaseReward();
 
-        if (!_earlyExitRewardSession.GrantBaseReward())
-        {
-            _isBusy = false;
+        if (!_gameManager.ShowEarlyExitResult())
             return false;
-        }
 
-        RestoreTimeAndLoad(sceneName);
+        ResultReady?.Invoke(_currentSnapshot, _rewardSession.TotalGranted, false);
         return true;
     }
 
@@ -227,6 +225,7 @@ public sealed class GameEndFlowManager : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         _gameStateManager.StateChanged -= HandleStateChanged;
     }
 }

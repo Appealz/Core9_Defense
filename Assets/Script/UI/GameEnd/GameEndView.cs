@@ -25,6 +25,8 @@ public sealed class GameEndView : MonoBehaviour
     private Button _doubleRewardButton;
     private Button _restartButton;
     private Button _mainMenuButton;
+    private bool _continueEligible;
+    private bool _doubleEligible;
 
     public event Action ContinueClicked;
     public event Action FinishClicked;
@@ -48,10 +50,7 @@ public sealed class GameEndView : MonoBehaviour
         _resultPanel.SetActive(false);
         _gameOverStatsText.text =
             GameLocalization.Text("result.stats", snapshot.Score, snapshot.ReachedWave, snapshot.BaseCurrencyReward);
-        _continueButton.interactable = canContinue;
-        _continueButtonText.text = canContinue
-            ? GameLocalization.Text("result.continue")
-            : GameLocalization.Text("result.continueUsed");
+        _continueEligible = canContinue;
         _finishButton.interactable = true;
     }
 
@@ -60,17 +59,35 @@ public sealed class GameEndView : MonoBehaviour
         _root.SetActive(true);
         _gameOverPanel.SetActive(false);
         _resultPanel.SetActive(true);
-        _resultSummaryText.text = GameLocalization.Text("result.summary", snapshot.Score, snapshot.ReachedWave);
+        _resultSummaryText.text = GameLocalization.Text(snapshot.IsEarlyExit ? "result.earlyExitSummary" : "result.summary",
+            snapshot.Score, snapshot.ReachedWave);
         _rewardAmountText.text = totalReward.ToString("N0");
         _totalRewardText.text = canDoubleReward
             ? GameLocalization.Text("result.watchToGet", (long)snapshot.BaseCurrencyReward * 2)
             : GameLocalization.Text("result.total", totalReward);
-        _doubleRewardButton.interactable = canDoubleReward;
-        _doubleRewardButtonText.text = canDoubleReward
-            ? GameLocalization.Text("result.double")
-            : GameLocalization.Text("result.doubleUsed");
+        _doubleEligible = canDoubleReward;
+        _doubleRewardButton.gameObject.SetActive(canDoubleReward);
         _restartButton.interactable = true;
         _mainMenuButton.interactable = true;
+    }
+
+    public void SetAdCooldown(int seconds)
+    {
+        bool coolingDown = seconds > 0;
+        string time = $"{seconds / 60:00}:{seconds % 60:00}";
+        if (_gameOverPanel.activeSelf)
+        {
+            _continueButton.interactable = _continueEligible && !coolingDown;
+            _continueButtonText.text = !_continueEligible ? GameLocalization.Text("result.continueUsed")
+                : coolingDown ? GameLocalization.Text("result.adCooldown", time)
+                : GameLocalization.Text("result.continue");
+        }
+        if (_resultPanel.activeSelf)
+        {
+            _doubleRewardButton.interactable = _doubleEligible && !coolingDown;
+            _doubleRewardButtonText.text = coolingDown ? GameLocalization.Text("result.adCooldown", time)
+                : GameLocalization.Text("result.double");
+        }
     }
 
     public void SetBusy(bool isBusy)

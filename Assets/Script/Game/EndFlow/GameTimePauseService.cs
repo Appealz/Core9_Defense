@@ -34,7 +34,7 @@ public sealed class GameTimePauseService : IDisposable
 
     private void HandleStateChanged(GameState previousState, GameState nextState)
     {
-        if (nextState == GameState.GameOver || nextState == GameState.Paused)
+        if (nextState == GameState.GameOver || nextState == GameState.GameResult || nextState == GameState.Paused)
         {
             Pause();
             return;

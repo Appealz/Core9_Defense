@@ -221,6 +221,7 @@ namespace Core9.DataTables.Editor
                         "CoinsPerWave" => startData.Balance.Economy.CoinsPerWave,
                         "CoinRewardStartWave" => startData.Balance.Economy.CoinRewardStartWave,
                         "EarlyExitCoinsPenaltyRate" => startData.Balance.Economy.EarlyExitCoinsPenaltyRate,
+                        "RewardedAdCooldownSeconds" => startData.Balance.Economy.RewardedAdCooldownSeconds,
                         "SpawnIntervalMin" => startData.Balance.FlyingGems.SpawnIntervalMin,
                         "SpawnIntervalMax" => startData.Balance.FlyingGems.SpawnIntervalMax,
                         "MaxActiveGems" => startData.Balance.FlyingGems.MaxActiveGems,

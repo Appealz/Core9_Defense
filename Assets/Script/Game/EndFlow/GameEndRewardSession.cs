@@ -33,7 +33,7 @@ public sealed class GameEndRewardSession
 
     public bool GrantAdBonus()
     {
-        if (!IsBaseRewardGranted || IsAdBonusGranted)
+        if (!IsBaseRewardGranted || IsAdBonusGranted || BaseReward == 0)
             return false;
 
         IsAdBonusGranted = true;

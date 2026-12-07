@@ -174,6 +174,16 @@ public class GameManager : IUpdatable, IDisposable
         return true;
     }
 
+    public bool ShowEarlyExitResult()
+    {
+        if (_gameStateManager.CurrentState != GameState.Paused)
+            return false;
+
+        CancelCurrentWave();
+        _gameStateManager.ChangeState(GameState.GameResult);
+        return true;
+    }
+
     public void Dispose()
     {
         CancelCurrentWave();

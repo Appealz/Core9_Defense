@@ -17,3 +17,4 @@ MonoBehaviour:
   _coinsPerWave: 5
   _coinRewardStartWave: 5
   _earlyExitCoinsPenaltyRate: 0.2
+  _rewardedAdCooldownSeconds: 180

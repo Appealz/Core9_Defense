@@ -54,6 +54,8 @@ checkpoint.needRecord	Reach Wave {0:N0} to unlock.	웨이브 {0:N0} 도달 시 �
 checkpoint.needSnapshot	A verified checkpoint save is required.	검증된 체크포인트 저장본이 필요합니다.
 checkpoint.needCp	Requires Combat Power {0:N0}.	요구 종합 전투력 {0:N0}
 checkpoint.base	Base checkpoint	기본 체크포인트
+result.earlyExitSummary	Early exit  ·  Score {0:N0}  ·  Wave {1}	중도 종료  ·  점수 {0:N0}  ·  웨이브 {1}
+result.adCooldown	Ad available in {0}	광고 대기 {0}
 language.english	English	English
 language.korean	한국어	한국어
 upgrade.allTowers	ALL TOWERS	모든 타워
