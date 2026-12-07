@@ -27,7 +27,6 @@ public sealed class PersistentUpgradeDefinition
     [SerializeField] private TowerStatType _statType;
     [SerializeField] private string _displayName;
 
-    [Header("Prototype values - tune in the catalog")]
     [SerializeField, Min(0f)] private float _flatAmountPerLevel = 1f;
     [SerializeField, Min(0f)] private float _rateAmountPerLevel = 0.01f;
     [SerializeField, Min(0)] private int _flatBaseCost = 10;
@@ -63,7 +62,7 @@ public sealed class PersistentUpgradeDefinition
     public bool IsAtMaxLevel(PermanentUpgradeKind kind, int level) =>
         level >= GetMaxLevel(kind);
 
-    public bool TryGetNextCost(PermanentUpgradeKind kind, int currentLevel, out int cost)
+    internal bool TryGetNextCost(PermanentUpgradeKind kind, int currentLevel, int multiplier, out int cost)
     {
         int baseCost = kind == PermanentUpgradeKind.Flat ? _flatBaseCost : _rateBaseCost;
         cost = 0;
@@ -75,7 +74,7 @@ public sealed class PersistentUpgradeDefinition
             ? _flatCostPerLevel
             : _rateCostPerLevel;
         long nextCost = baseCost + (long)costPerLevel * Mathf.Max(0, currentLevel);
-        cost = (int)Math.Min(int.MaxValue, Math.Max(1L, nextCost));
+        cost = (int)Math.Min(int.MaxValue, Math.Min(int.MaxValue, nextCost) * multiplier);
         return true;
     }
 
@@ -120,8 +119,10 @@ public sealed class PersistentUpgradeDefinition
     menuName = "Core9/Persistent Upgrade Catalog")]
 public sealed class PersistentUpgradeCatalog : ScriptableObject
 {
+    [SerializeField, Min(1)] private int _coreCostMultiplier = 1;
     [SerializeField] private List<PersistentUpgradeDefinition> _definitions = new();
 
+    public int CoreCostMultiplier => Mathf.Max(1, _coreCostMultiplier);
     public IReadOnlyList<PersistentUpgradeDefinition> Definitions => _definitions;
 
     public bool TryGetDefinition(

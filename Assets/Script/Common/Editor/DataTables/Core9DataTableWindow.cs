@@ -362,7 +362,7 @@ namespace Core9.DataTables.Editor
         {
             string[] names = table switch
             {
-                Core9ApplyTable.Tower => new[] { "Tower", "TowerSpecialStats", "TowerTypeUpgrade", "TowerGoldUpgrade", "PersistentUpgrade" },
+                Core9ApplyTable.Tower => new[] { "Tower", "TowerSpecialStats", "TowerTypeUpgrade", "TowerGoldUpgrade", "PersistentUpgrade", "PersistentUpgradeSettings" },
                 Core9ApplyTable.Enemy => new[] { "Enemy", "EnemySpecialStats" },
                 Core9ApplyTable.Core => new[] { "CoreGoldUpgrade", "CoreSlotEffect" },
                 Core9ApplyTable.Wave => new[] { "WaveEnemies", "WaveRules", "WavePatterns", "WaveSettings" },

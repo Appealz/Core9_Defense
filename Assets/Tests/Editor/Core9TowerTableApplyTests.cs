@@ -265,6 +265,9 @@ public sealed class Core9TowerTableApplyTests
         DataTableRow critDamage = persistent.Rows.Single(row => row.GetValue("StatType") == "CriticalDamage");
         critDamage.GetCell("FlatPrerequisite").RawValue = "BaseStats";
         critDamage.GetCell("FlatPrerequisiteLevel").RawValue = "110";
+        Assert.That(data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgradeSettings", out DataTableSheet settings), Is.True);
+        settings.Rows.Single(row => row.GetValue("Setting") == nameof(PersistentUpgradeCatalog.CoreCostMultiplier))
+            .GetCell("Value").RawValue = "3";
 
         TowerTableApplyPreview preview = Core9TowerTableApplyService.CreatePreview(data, _startData);
         TowerTableApplyResult result = Core9TowerTableApplyService.Apply(
@@ -272,7 +275,8 @@ public sealed class Core9TowerTableApplyTests
         TowerTableApplyPreview after = Core9TowerTableApplyService.CreatePreview(data, _startData);
 
         Assert.That(result.Succeeded, Is.True, FormatIssues(result));
-        Assert.That(result.ChangedCount, Is.EqualTo(6));
+        Assert.That(result.ChangedCount, Is.EqualTo(7));
+        Assert.That(_startData.Towers.PersistentUpgrades.CoreCostMultiplier, Is.EqualTo(3));
         Assert.That(after.Report.Entries.Any(entry => entry.Changed && IsTowerTable(entry.Table)), Is.False,
             FormatChanges(after.Report));
         Assert.That(_basicTower.AttackDefinition.GetType(), Is.EqualTo(typeof(SingleProjectileAttackDefinition)));
@@ -285,6 +289,20 @@ public sealed class Core9TowerTableApplyTests
         Assert.That(data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgrade", out DataTableSheet persistent), Is.True);
         persistent.Rows.Single(row => row.GetValue("StatType") == "CriticalChance")
             .GetCell("RatePerLevel").RawValue = "0.01";
+
+        TowerTableApplyPreview preview = Core9TowerTableApplyService.CreatePreview(data, _startData);
+        Assert.That(preview.Report.ErrorCount, Is.GreaterThan(0));
+    }
+
+    [TestCase("0")]
+    [TestCase("-1")]
+    [TestCase("1.5")]
+    public void Preview_RejectsInvalidCoreCostMultiplier(string value)
+    {
+        DataTableSet data = Core9XlsxReader.ReadProjectDataTables();
+        Assert.That(data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgradeSettings", out DataTableSheet settings), Is.True);
+        settings.Rows.Single(row => row.GetValue("Setting") == nameof(PersistentUpgradeCatalog.CoreCostMultiplier))
+            .GetCell("Value").RawValue = value;
 
         TowerTableApplyPreview preview = Core9TowerTableApplyService.CreatePreview(data, _startData);
         Assert.That(preview.Report.ErrorCount, Is.GreaterThan(0));
@@ -347,7 +365,8 @@ public sealed class Core9TowerTableApplyTests
     }
 
     private static bool IsTowerTable(string table) =>
-        table is "Tower" or "TowerSpecialStats" or "TowerTypeUpgrade" or "TowerGoldUpgrade" or "PersistentUpgrade";
+        table is "Tower" or "TowerSpecialStats" or "TowerTypeUpgrade" or "TowerGoldUpgrade" or
+            "PersistentUpgrade" or "PersistentUpgradeSettings";
 
     private static string FormatIssues(DataTableReport report) => string.Join("\n", report.Issues
         .Where(issue => issue.Severity == DataTableIssueSeverity.Error)

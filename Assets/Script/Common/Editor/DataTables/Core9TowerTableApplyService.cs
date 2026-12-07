@@ -47,7 +47,8 @@ namespace Core9.DataTables.Editor
             "TowerSpecialStats",
             "TowerTypeUpgrade",
             "TowerGoldUpgrade",
-            "PersistentUpgrade"
+            "PersistentUpgrade",
+            "PersistentUpgradeSettings"
         };
 
         private static readonly IReadOnlyDictionary<string, string> TowerPropertyPaths =
@@ -268,6 +269,7 @@ namespace Core9.DataTables.Editor
             BuildTowerTypeUpgradeOperations(data, typeUpgrades, operations, issues);
             BuildGoldUpgradeOperations(data, startData.Towers.TowerGoldUpgrades, operations, issues);
             BuildPersistentUpgradeOperations(data, startData.Towers.PersistentUpgrades, operations, issues);
+            BuildPersistentUpgradeSettingsOperations(data, startData.Towers.PersistentUpgrades, operations, issues);
             return operations;
         }
 
@@ -431,6 +433,24 @@ namespace Core9.DataTables.Editor
             }
         }
 
+        private static void BuildPersistentUpgradeSettingsOperations(
+            DataTableSet data,
+            PersistentUpgradeCatalog catalog,
+            List<Core9SerializedApplyOperation> operations,
+            List<DataTableIssue> issues)
+        {
+            const string table = "PersistentUpgradeSettings";
+            if (catalog == null || !data.TryGetSheet("Tower_Table.xlsx", table, out DataTableSheet sheet))
+                return;
+
+            foreach (DataTableRow row in sheet.Rows)
+            {
+                string setting = row.GetValue("Setting");
+                if (setting == nameof(PersistentUpgradeCatalog.CoreCostMultiplier))
+                    TryAddOperation(operations, issues, row, table, setting, "Value", catalog, "_coreCostMultiplier");
+            }
+        }
+
         private static void TryAddOperation(
             List<Core9SerializedApplyOperation> operations,
             List<DataTableIssue> issues,
@@ -521,6 +541,7 @@ namespace Core9.DataTables.Editor
                 "TowerTypeUpgrade" => entry.PropertyName == "Value",
                 "TowerGoldUpgrade" => GoldUpgradePropertyPaths.ContainsKey(entry.PropertyName),
                 "PersistentUpgrade" => PersistentUpgradePropertyPaths.ContainsKey(entry.PropertyName),
+                "PersistentUpgradeSettings" => entry.PropertyName == "Value",
                 _ => false
             };
         }

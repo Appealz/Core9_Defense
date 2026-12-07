@@ -124,6 +124,8 @@ namespace Core9.DataTables.Editor
                 I("index"), S("StatType"), N("FlatPerLevel"), N("RatePerLevel"), I("FlatBaseCost"),
                 I("FlatCostPerLevel"), I("RateBaseCost"), I("RateCostPerLevel"), I("RateUnlockFlatLevel"),
                 I("FlatMaxLevel"), S("FlatPrerequisite"), I("FlatPrerequisiteLevel")),
+            new DataTableSchema("Tower_Table.xlsx", "PersistentUpgradeSettings", new[] { "Setting" },
+                I("index"), S("Setting"), I("Value")),
 
             new DataTableSchema("Wave_Table.xlsx", "WaveEnemies", new[] { "EnemyId" },
                 I("index"), S("EnemyId"), S("EnemyType"), I("FirstWave"),

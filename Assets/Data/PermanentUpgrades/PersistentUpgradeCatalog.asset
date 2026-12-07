@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1111111111111111111111111111111, type: 3}
   m_Name: PersistentUpgradeCatalog
   m_EditorClassIdentifier: Assembly-CSharp::PersistentUpgradeCatalog
+  _coreCostMultiplier: 2
   _definitions:
   - _statType: 0
     _displayName: Attack Damage
@@ -44,8 +45,8 @@ MonoBehaviour:
     _displayName: Crit Chance
     _flatAmountPerLevel: 0.0005
     _rateAmountPerLevel: 0
-    _flatBaseCost: 0
-    _flatCostPerLevel: 0
+    _flatBaseCost: 50
+    _flatCostPerLevel: 5
     _rateBaseCost: 0
     _rateCostPerLevel: 0
     _rateUnlockFlatLevel: 0
@@ -56,8 +57,8 @@ MonoBehaviour:
     _displayName: Crit Damage
     _flatAmountPerLevel: 0.0005
     _rateAmountPerLevel: 0
-    _flatBaseCost: 0
-    _flatCostPerLevel: 0
+    _flatBaseCost: 50
+    _flatCostPerLevel: 5
     _rateBaseCost: 0
     _rateCostPerLevel: 0
     _rateUnlockFlatLevel: 0

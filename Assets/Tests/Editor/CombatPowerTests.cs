@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -146,12 +148,17 @@ public sealed class CombatPowerTests
         Assert.That(result.UpgradedExpectedDps, Is.EqualTo(12d).Within(1e-6d));
     }
 
-    [Test]
-    public void LobbyTowerTab_ShowsCombatPowerAndBothCriticalUpgradeRows()
+    [TestCase(GameLocalization.English)]
+    [TestCase(GameLocalization.Korean)]
+    public void LobbyTowerTab_ShowsPricesAndPurchaseStatesAndRefreshesInBothLanguages(string language)
     {
         Scene scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Lobby.unity");
+        FieldInfo languageField = typeof(GameLocalization).GetField("_language", BindingFlags.NonPublic | BindingFlags.Static);
+        object originalLanguage = languageField.GetValue(null);
+        bool korean = language == GameLocalization.Korean;
         try
         {
+            languageField.SetValue(null, language);
             UpgradeView view = null;
             foreach (GameObject root in scene.GetRootGameObjects())
             {
@@ -165,23 +172,46 @@ public sealed class CombatPowerTests
             TowerCatalog towerCatalog = startData.Towers;
             var wallet = new MemoryWallet(0);
             var store = new MemoryStore();
-            var upgrades = new PersistentUpgradeService(towerCatalog.PersistentUpgrades, wallet, store);
+            var upgrades = new PersistentUpgradeService(towerCatalog.PersistentUpgrades, wallet, store, towerCatalog);
             using var presenter = new UpgradePresenter(view, towerCatalog.PersistentUpgrades, towerCatalog, upgrades, wallet);
             presenter.Show();
 
             var serializedView = new SerializedObject(view);
+            var coreTab = (Button)serializedView.FindProperty("_coreTabButton").objectReferenceValue;
             var towerTab = (Button)serializedView.FindProperty("_towerTabButton").objectReferenceValue;
             towerTab.onClick.Invoke();
             var targetName = (TMP_Text)serializedView.FindProperty("_targetNameText").objectReferenceValue;
-            Assert.That(targetName.text, Does.Contain("CP 100"));
-            Assert.That(targetName.text, Does.Contain("CRIT 0%"));
-            Assert.That(targetName.text, Does.Contain("CRIT DMG 120%"));
+            string cpLabel = korean ? "전투력 " : "CP ";
+            Assert.That(targetName.text, Does.Contain(cpLabel + "100"));
+            Assert.That(targetName.text, Does.Contain(korean ? "치명타 0%" : "CRIT 0%"));
+            Assert.That(targetName.text, Does.Contain(korean ? "치명타 피해 120%" : "CRIT DMG 120%"));
 
             var screen = (GameObject)serializedView.FindProperty("_root").objectReferenceValue;
             var scroll = screen.GetComponentInChildren<ScrollRect>(true);
             Assert.That(scroll, Is.Not.Null);
             var rows = scroll.content.GetComponentsInChildren<UpgradeRowView>();
             Assert.That(rows, Has.Length.EqualTo(8));
+            var attack = new SerializedObject(rows.Single(row =>
+                row.StatType == TowerStatType.AttackDamage && row.Kind == PermanentUpgradeKind.Flat));
+            var attackButton = (Button)attack.FindProperty("_purchaseButton").objectReferenceValue;
+            var attackPrice = (TMP_Text)attack.FindProperty("_purchaseButtonText").objectReferenceValue;
+            var balanceText = (TMP_Text)serializedView.FindProperty("_currencyText").objectReferenceValue;
+            string lowCoin = korean ? "코인 부족" : "LOW COIN";
+            Assert.That(attackPrice.text, Is.EqualTo("50\n" + lowCoin));
+            Assert.That(attackButton.interactable, Is.False);
+
+            coreTab.onClick.Invoke();
+            Assert.That(attackPrice.text, Is.EqualTo("100\n" + lowCoin));
+            wallet.Add(200);
+            PurchaseAndCheckDisplayedCost(100);
+
+            towerTab.onClick.Invoke();
+            string cpAfterCore = targetName.text;
+            Assert.That(cpAfterCore, Does.Contain(cpLabel + "107"));
+            PurchaseAndCheckDisplayedCost(50);
+            Assert.That(targetName.text, Does.Contain(cpLabel + "115"));
+            Assert.That(attackPrice.text, Is.EqualTo("75\n" + lowCoin));
+
             foreach (UpgradeRowView row in rows)
             {
                 if (row.StatType != TowerStatType.CriticalChance && row.StatType != TowerStatType.CriticalDamage)
@@ -191,10 +221,12 @@ public sealed class CombatPowerTests
                 var purchase = (Button)serializedRow.FindProperty("_purchaseButton").objectReferenceValue;
                 var requirement = (TMP_Text)serializedRow.FindProperty("_unlockRequirementText").objectReferenceValue;
                 var amount = (TMP_Text)serializedRow.FindProperty("_amountText").objectReferenceValue;
+                var price = (TMP_Text)serializedRow.FindProperty("_purchaseButtonText").objectReferenceValue;
                 Assert.That(row.Kind, Is.EqualTo(PermanentUpgradeKind.Flat));
                 Assert.That(purchase.interactable, Is.False);
+                Assert.That(price.text, Is.EqualTo(korean ? "잠김" : "LOCKED"));
                 Assert.That(requirement.text, Does.Contain(row.StatType == TowerStatType.CriticalChance ? "Lv.50" : "Lv.100"));
-                Assert.That(amount.text, Does.Contain("+0.05%p / Lv"));
+                Assert.That(amount.text, Does.Contain(korean ? "+0.05%p/레벨" : "+0.05%p / Lv"));
             }
 
             const string basic = "Core9.PersistentUpgrade.Tower.Basic";
@@ -203,23 +235,41 @@ public sealed class CombatPowerTests
             store.SetLevel($"{basic}.MaxHp.Flat", 50);
             store.SetLevel($"{basic}.CriticalChance.Flat", 1000);
             store.SetLevel($"{basic}.CriticalDamage.Flat", 1);
+            store.SetLevel($"{basic}.AttackSpeed.Flat", 1000);
             presenter.Show();
 
-            foreach (UpgradeRowView row in rows)
+            foreach (UpgradeRowView row in rows.Where(row => row.StatType == TowerStatType.AttackSpeed))
             {
-                if (row.StatType is not (TowerStatType.CriticalChance or TowerStatType.CriticalDamage))
-                    continue;
+                var serializedRow = new SerializedObject(row);
+                var price = (TMP_Text)serializedRow.FindProperty("_purchaseButtonText").objectReferenceValue;
+                var purchase = (Button)serializedRow.FindProperty("_purchaseButton").objectReferenceValue;
+                Assert.That(price.text, Is.EqualTo(korean ? "공속 상한" : "SPD CAP"));
+                Assert.That(purchase.interactable, Is.False);
+            }
 
+            foreach (UpgradeRowView row in rows.Where(row => row.StatType is TowerStatType.CriticalChance or TowerStatType.CriticalDamage))
+            {
                 var serializedRow = new SerializedObject(row);
                 var level = (TMP_Text)serializedRow.FindProperty("_levelText").objectReferenceValue;
                 var price = (TMP_Text)serializedRow.FindProperty("_purchaseButtonText").objectReferenceValue;
                 bool isChance = row.StatType == TowerStatType.CriticalChance;
                 Assert.That(level.text, Is.EqualTo(isChance ? "Lv.1000/1000" : "Lv.1/800"));
-                Assert.That(price.text, Is.EqualTo(isChance ? "MAX" : "COST TBD"));
+                Assert.That(price.text, Is.EqualTo(isChance ? (korean ? "최대" : "MAX") : "55\n" + lowCoin));
+            }
+
+            void PurchaseAndCheckDisplayedCost(int amount)
+            {
+                int before = wallet.Balance;
+                Assert.That(attackPrice.text, Is.EqualTo(amount.ToString("N0")));
+                Assert.That(attackButton.interactable, Is.True);
+                attackButton.onClick.Invoke();
+                Assert.That(before - wallet.Balance, Is.EqualTo(amount));
+                Assert.That(balanceText.text, Is.EqualTo(wallet.Balance.ToString("N0")));
             }
         }
         finally
         {
+            languageField.SetValue(null, originalLanguage);
             EditorSceneManager.ClosePreviewScene(scene);
         }
     }

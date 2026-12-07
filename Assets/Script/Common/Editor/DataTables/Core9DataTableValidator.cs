@@ -276,6 +276,19 @@ namespace Core9.DataTables.Editor
             ValidateRange(data, issues, "PersistentUpgrade", "FlatMaxLevel", 0d, int.MaxValue);
             ValidateRange(data, issues, "PersistentUpgrade", "FlatPrerequisiteLevel", 0d, int.MaxValue);
             ValidatePersistentUpgradeRules(data, issues);
+            ValidateRange(data, issues, "PersistentUpgradeSettings", "Value", 1d, int.MaxValue);
+            RequireValues(data, issues, "Tower_Table.xlsx", "PersistentUpgradeSettings", "Setting",
+                nameof(PersistentUpgradeCatalog.CoreCostMultiplier));
+
+            if (data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgradeSettings", out DataTableSheet upgradeSettings))
+            {
+                foreach (DataTableRow row in upgradeSettings.Rows)
+                {
+                    string setting = row.GetValue("Setting");
+                    if (setting != nameof(PersistentUpgradeCatalog.CoreCostMultiplier))
+                        AddError(issues, "PersistentUpgradeSettings", setting, "Setting", "Unknown persistent upgrade setting.");
+                }
+            }
 
             if (data.TryGetSheet("Tower_Table.xlsx", "TowerGoldUpgrade", out DataTableSheet goldSheet))
             {

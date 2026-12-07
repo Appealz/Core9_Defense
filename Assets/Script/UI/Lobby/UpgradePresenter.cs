@@ -47,6 +47,7 @@ public sealed class UpgradePresenter : IDisposable
         _view.PurchaseClicked += HandlePurchaseClicked;
         _wallet.BalanceChanged += HandleBalanceChanged;
         _service.ProgressChanged += Refresh;
+        GameLocalization.Changed += Refresh;
     }
 
     public void Show()
@@ -73,8 +74,8 @@ public sealed class UpgradePresenter : IDisposable
 
     private void HandlePurchaseClicked(PermanentUpgradeKind kind, TowerStatType statType)
     {
-        _service.TryPurchase(_selectedTarget, _selectedTower, statType, kind);
-        Refresh();
+        if (!_service.TryPurchase(_selectedTarget, _selectedTower, statType, kind))
+            Refresh();
     }
 
     private void HandleBalanceChanged(int _) => Refresh();
@@ -110,41 +111,39 @@ public sealed class UpgradePresenter : IDisposable
         PersistentUpgradeDefinition definition,
         PermanentUpgradeKind kind)
     {
-        int level = _service.GetLevel(
+        PersistentUpgradeQuote quote = _service.GetPurchaseQuote(
             _selectedTarget,
             _selectedTower,
             definition.StatType,
             kind);
-        bool isUnlocked = _service.IsUnlocked(
-            _selectedTarget,
-            _selectedTower,
-            definition.StatType,
-            kind);
-        float amount = definition.GetAccumulatedAmount(kind, level);
+        bool isLocked = quote.Status == PersistentUpgradePurchaseStatus.Locked;
+        float amount = definition.GetAccumulatedAmount(kind, quote.Level);
         string amountText = FormatAmount(definition.StatType, kind, amount);
         int maxLevel = kind == PermanentUpgradeKind.Flat ? definition.FlatMaxLevel : 0;
         if (definition.StatType is TowerStatType.CriticalChance or TowerStatType.CriticalDamage)
-            amountText += $"\n{FormatAmount(definition.StatType, kind, definition.FlatAmountPerLevel)} / Lv";
+            amountText += "\n" + GameLocalization.Text("upgrade.perLevel", FormatAmount(definition.StatType, kind, definition.FlatAmountPerLevel));
 
-        bool hasNextCost = definition.TryGetNextCost(kind, level, out int nextCost);
-        string purchaseText = isUnlocked ? "COST TBD" : "LOCKED";
-
-        if (isUnlocked && hasNextCost)
-            purchaseText = nextCost.ToString("N0");
-        else if (isUnlocked && definition.IsAtMaxLevel(kind, level))
-            purchaseText = "MAX";
+        string purchaseText = quote.Status switch
+        {
+            PersistentUpgradePurchaseStatus.Locked => GameLocalization.Text("upgrade.locked"),
+            PersistentUpgradePurchaseStatus.MaxLevel => GameLocalization.Text("upgrade.max"),
+            PersistentUpgradePurchaseStatus.AttackSpeedCapped => GameLocalization.Text("upgrade.speedCap"),
+            PersistentUpgradePurchaseStatus.InsufficientCoins => GameLocalization.Text("upgrade.insufficientCoins", quote.Cost),
+            PersistentUpgradePurchaseStatus.Available => quote.Cost.ToString("N0"),
+            _ => GameLocalization.Text("upgrade.unavailable")
+        };
 
         return new UpgradeRowDisplayData(
             definition.StatType,
             kind,
-            definition.DisplayName,
-            level,
+            GameLocalization.Stat(definition.StatType, definition.DisplayName),
+            quote.Level,
             maxLevel,
             amountText,
             purchaseText,
-            isUnlocked,
-            isUnlocked && hasNextCost && _wallet.Balance >= nextCost,
-            isUnlocked ? string.Empty : GetUnlockRequirement(definition, kind));
+            !isLocked,
+            quote.CanPurchase,
+            isLocked ? GetUnlockRequirement(definition, kind) : string.Empty);
     }
 
     private string GetUnlockRequirement(PersistentUpgradeDefinition definition, PermanentUpgradeKind kind)
@@ -152,15 +151,15 @@ public sealed class UpgradePresenter : IDisposable
         if (kind == PermanentUpgradeKind.Rate && _service.IsUnlocked(
                 _selectedTarget, _selectedTower, definition.StatType, PermanentUpgradeKind.Flat))
         {
-            return $"Flat Lv.{definition.RateUnlockFlatLevel}";
+            return GameLocalization.Text("upgrade.unlockFlat", definition.RateUnlockFlatLevel);
         }
 
         return definition.FlatPrerequisite switch
         {
             PermanentUpgradePrerequisite.BaseStats =>
-                $"ATK / SPD / HP Flat Lv.{definition.FlatPrerequisiteLevel}",
+                GameLocalization.Text("upgrade.unlockBase", definition.FlatPrerequisiteLevel),
             PermanentUpgradePrerequisite.CriticalChance =>
-                $"Crit Chance Flat Lv.{definition.FlatPrerequisiteLevel}",
+                GameLocalization.Text("upgrade.unlockCrit", definition.FlatPrerequisiteLevel),
             _ => string.Empty
         };
     }
@@ -189,5 +188,6 @@ public sealed class UpgradePresenter : IDisposable
         _view.PurchaseClicked -= HandlePurchaseClicked;
         _wallet.BalanceChanged -= HandleBalanceChanged;
         _service.ProgressChanged -= Refresh;
+        GameLocalization.Changed -= Refresh;
     }
 }

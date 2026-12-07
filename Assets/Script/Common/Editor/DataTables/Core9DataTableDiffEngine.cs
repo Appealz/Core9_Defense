@@ -446,6 +446,16 @@ namespace Core9.DataTables.Editor
             CompareTowerTypeUpgrades(data, report, upgrades);
             CompareGoldUpgrades(data, report, startData.Towers.TowerGoldUpgrades, "TowerGoldUpgrade", "Tower");
             ComparePersistentUpgrades(data, report, startData.Towers.PersistentUpgrades);
+
+            if (data.TryGetSheet("Tower_Table.xlsx", "PersistentUpgradeSettings", out DataTableSheet settings))
+            {
+                foreach (DataTableRow row in settings.Rows)
+                {
+                    string setting = row.GetValue("Setting");
+                    if (setting == nameof(PersistentUpgradeCatalog.CoreCostMultiplier))
+                        Compare(row, report, "PersistentUpgradeSettings", setting, "Value", startData.Towers.PersistentUpgrades.CoreCostMultiplier);
+                }
+            }
         }
 
         private static void CompareTowerTypeUpgrades(

@@ -28,6 +28,31 @@ public sealed class PlayerPrefsPersistentUpgradeStore : IPersistentUpgradeStore
     public void Save() => PlayerPrefs.Save();
 }
 
+public enum PersistentUpgradePurchaseStatus
+{
+    Unavailable,
+    Locked,
+    MaxLevel,
+    AttackSpeedCapped,
+    InsufficientCoins,
+    Available
+}
+
+public readonly struct PersistentUpgradeQuote
+{
+    public int Level { get; }
+    public int Cost { get; }
+    public PersistentUpgradePurchaseStatus Status { get; }
+    public bool CanPurchase => Status == PersistentUpgradePurchaseStatus.Available;
+
+    public PersistentUpgradeQuote(int level, PersistentUpgradePurchaseStatus status, int cost = 0)
+    {
+        Level = level;
+        Status = status;
+        Cost = cost;
+    }
+}
+
 public sealed class PersistentUpgradeService
 {
     private const string KeyPrefix = "Core9.PersistentUpgrade";
@@ -146,24 +171,20 @@ public sealed class PersistentUpgradeService
         TowerStatType statType,
         PermanentUpgradeKind kind)
     {
-        if (_purchaseInProgress || _currencySpender == null ||
-            !_catalog.TryGetDefinition(statType, out PersistentUpgradeDefinition definition) ||
-            !IsUnlocked(target, towerType, definition, kind))
-        {
+        if (_purchaseInProgress)
             return false;
-        }
 
-        int currentLevel = GetLevel(target, towerType, statType, kind);
-        if (!definition.TryGetNextCost(kind, currentLevel, out int cost) || _wallet.Balance < cost)
+        PersistentUpgradeQuote quote = GetPurchaseQuote(target, towerType, statType, kind);
+        if (!quote.CanPurchase)
             return false;
 
         _purchaseInProgress = true;
         try
         {
-            if (!_currencySpender.TrySpend(cost))
+            if (!_currencySpender.TrySpend(quote.Cost))
                 return false;
 
-            _store.SetLevel(CreateKey(target, towerType, statType, kind), currentLevel + 1);
+            _store.SetLevel(CreateKey(target, towerType, statType, kind), quote.Level + 1);
             ProgressChanged?.Invoke();
             return true;
         }
@@ -171,6 +192,95 @@ public sealed class PersistentUpgradeService
         {
             _purchaseInProgress = false;
         }
+    }
+
+    public PersistentUpgradeQuote GetPurchaseQuote(
+        PermanentUpgradeTarget target,
+        TowerType towerType,
+        TowerStatType statType,
+        PermanentUpgradeKind kind)
+    {
+        if (!_catalog.TryGetDefinition(statType, out PersistentUpgradeDefinition definition) ||
+            !definition.SupportsKind(kind))
+        {
+            return default;
+        }
+
+        int level = GetLevel(target, towerType, statType, kind);
+        if (!IsUnlocked(target, towerType, definition, kind))
+            return new PersistentUpgradeQuote(level, PersistentUpgradePurchaseStatus.Locked);
+        if (definition.IsAtMaxLevel(kind, level))
+            return new PersistentUpgradeQuote(level, PersistentUpgradePurchaseStatus.MaxLevel);
+
+        int multiplier = target == PermanentUpgradeTarget.Core ? _catalog.CoreCostMultiplier : 1;
+        if (_currencySpender == null || !definition.TryGetNextCost(kind, level, multiplier, out int cost))
+            return new PersistentUpgradeQuote(level, PersistentUpgradePurchaseStatus.Unavailable);
+        if (statType == TowerStatType.AttackSpeed)
+        {
+            if (_towerCatalog == null)
+                return new PersistentUpgradeQuote(level, PersistentUpgradePurchaseStatus.Unavailable);
+            if (!ImprovesAttackSpeed(target, towerType, definition, kind))
+                return new PersistentUpgradeQuote(level, PersistentUpgradePurchaseStatus.AttackSpeedCapped);
+        }
+
+        var status = _wallet.Balance < cost
+            ? PersistentUpgradePurchaseStatus.InsufficientCoins
+            : PersistentUpgradePurchaseStatus.Available;
+        return new PersistentUpgradeQuote(level, status, cost);
+    }
+
+    private bool ImprovesAttackSpeed(
+        PermanentUpgradeTarget target,
+        TowerType towerType,
+        PersistentUpgradeDefinition definition,
+        PermanentUpgradeKind kind)
+    {
+        bool isCore = target == PermanentUpgradeTarget.Core;
+        TowerStatModifiers current = LoadAttackSpeedModifiers(target, towerType, definition);
+        TowerStatModifiers upgraded = LoadAttackSpeedModifiers(target, towerType, definition, kind);
+        if (!isCore)
+        {
+            if (!_towerCatalog.TryGetTowerPart(towerType, out TowerPartData part))
+                return false;
+
+            TowerStatModifiers core = LoadAttackSpeedModifiers(PermanentUpgradeTarget.Core, towerType, definition);
+            return HasShorterAttackInterval(part, core, current, upgraded, isCore);
+        }
+
+        foreach (TowerPartData part in _towerCatalog.TowerParts)
+        {
+            if (part == null)
+                continue;
+
+            TowerStatModifiers tower = LoadAttackSpeedModifiers(PermanentUpgradeTarget.Tower, part.TowerType, definition);
+            if (HasShorterAttackInterval(part, current, tower, upgraded, isCore))
+                return true;
+        }
+
+        return false;
+    }
+
+    private TowerStatModifiers LoadAttackSpeedModifiers(
+        PermanentUpgradeTarget target,
+        TowerType towerType,
+        PersistentUpgradeDefinition definition,
+        PermanentUpgradeKind? nextKind = null)
+    {
+        var modifiers = new TowerStatModifiers();
+        TryAddStoredModifier(target, towerType, definition, PermanentUpgradeKind.Flat, modifiers,
+            nextKind == PermanentUpgradeKind.Flat);
+        TryAddStoredModifier(target, towerType, definition, PermanentUpgradeKind.Rate, modifiers,
+            nextKind == PermanentUpgradeKind.Rate);
+        return modifiers;
+    }
+
+    private static bool HasShorterAttackInterval(
+        TowerPartData part, TowerStatModifiers core, TowerStatModifiers tower,
+        TowerStatModifiers upgraded, bool upgradeCore)
+    {
+        var currentStats = new TowerStats(part, core, tower);
+        var upgradedStats = new TowerStats(part, upgradeCore ? upgraded : core, upgradeCore ? tower : upgraded);
+        return upgradedStats.AttackInterval < currentStats.AttackInterval;
     }
 
     public void ResetAllLevels()
@@ -235,13 +345,14 @@ public sealed class PersistentUpgradeService
         TowerType towerType,
         PersistentUpgradeDefinition definition,
         PermanentUpgradeKind kind,
-        TowerStatModifiers destination)
+        TowerStatModifiers destination,
+        bool nextLevel = false)
     {
         if (!definition.SupportsKind(kind))
             return true;
 
         int level = GetLevel(target, towerType, definition.StatType, kind);
-        float amount = definition.GetAccumulatedAmount(kind, level);
+        float amount = definition.GetAccumulatedAmount(kind, nextLevel ? level + 1 : level);
 
         if (amount <= 0f)
             return true;
