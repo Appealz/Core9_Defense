@@ -179,6 +179,22 @@ public sealed class WaveCheckpointTests
         Assert.That((run.ReachedWave, run.PlayedWaveCount, run.ClearedWaveCount), Is.EqualTo((21, 2, 1)));
     }
 
+    [TestCase(1, 4, 0)]
+    [TestCase(1, 30, 150)]
+    [TestCase(20, 20, 0)]
+    [TestCase(20, 23, 0)]
+    [TestCase(20, 24, 25)]
+    [TestCase(20, 30, 55)]
+    [TestCase(30, 50, 105)]
+    public void Currency_UsesWavesEnteredAndKeepsEarlyExitPenalty(int start, int reached, int coins)
+    {
+        var policy = new GameEndRewardPolicy(_data.Balance.Economy);
+        Assert.That(policy.CalculateRunCurrencyReward(start, reached), Is.EqualTo(coins));
+        Assert.That(policy.CalculateEarlyExitRunReward(start, reached, _data.Balance.Economy.EarlyExitCoinsPenaltyRate)
+            .ReceivedCoins, Is.EqualTo(coins * 4 / 5));
+        Assert.That(policy.CalculateScore(0), Is.Zero);
+    }
+
     [Test]
     public void LobbyPopup_UsesTheSameStartCatalogAsBattleAndStartsClosed()
     {

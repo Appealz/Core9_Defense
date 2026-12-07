@@ -81,10 +81,26 @@ public sealed class GameEndRewardPolicy
             (long)BaseCurrency + (long)rewardedWaveCount * CurrencyPerWave);
     }
 
-    public EarlyExitRewardQuote CalculateEarlyExitReward(int reachedWave, float penaltyRate)
+    public int CalculateRunCurrencyReward(int startWave, int reachedWave)
+    {
+        if (reachedWave < Math.Max(1, startWave))
+            return 0;
+
+        if (startWave <= 1)
+            return CalculateCurrencyReward(reachedWave);
+
+        int playedWaves = reachedWave - startWave + 1;
+        return playedWaves < RewardStartWave ? 0 :
+            (int)Math.Min(int.MaxValue, (long)playedWaves * CurrencyPerWave);
+    }
+
+    public EarlyExitRewardQuote CalculateEarlyExitReward(int reachedWave, float penaltyRate) =>
+        CalculateEarlyExitRunReward(1, reachedWave, penaltyRate);
+
+    public EarlyExitRewardQuote CalculateEarlyExitRunReward(int startWave, int reachedWave, float penaltyRate)
     {
         decimal safePenaltyRate = (decimal)Math.Max(0f, Math.Min(1f, penaltyRate));
-        int earnedCoins = CalculateCurrencyReward(reachedWave);
+        int earnedCoins = CalculateRunCurrencyReward(startWave, reachedWave);
         int receivedCoins = (int)decimal.Floor(earnedCoins * (1m - safePenaltyRate));
         int penaltyCoins = earnedCoins - receivedCoins;
         int penaltyPercent = (int)decimal.Round(

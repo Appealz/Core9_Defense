@@ -180,8 +180,9 @@ public sealed class GameEndFlowManager : IDisposable
 
     public EarlyExitRewardQuote GetEarlyExitRewardQuote()
     {
-        return _rewardPolicy.CalculateEarlyExitReward(
-            _gameManager.CurrentWaveNumber,
+        return _rewardPolicy.CalculateEarlyExitRunReward(
+            _gameManager.StartWave,
+            _gameManager.ReachedWave,
             _earlyExitPenaltyRate);
     }
 
@@ -209,11 +210,13 @@ public sealed class GameEndFlowManager : IDisposable
 
     private GameRunSnapshot CreateSnapshot()
     {
-        int reachedWave = _gameManager.CurrentWaveNumber;
+        int reachedWave = _gameManager.ReachedWave;
         return new GameRunSnapshot(
             _scoreCounter.Score,
             reachedWave,
-            _rewardPolicy.CalculateCurrencyReward(reachedWave));
+            _rewardPolicy.CalculateRunCurrencyReward(_gameManager.StartWave, reachedWave),
+            _gameManager.StartWave,
+            _gameManager.ClearedWaveCount);
     }
 
     private void RestoreTimeAndLoad(string sceneName)

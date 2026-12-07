@@ -26,7 +26,7 @@ public sealed class CoinsHUDPresenter : IDisposable
 
     private void Refresh(int waveNumber)
     {
-        _view.SetCoins(_rewardPolicy.CalculateCurrencyReward(waveNumber));
+        _view.SetCoins(_rewardPolicy.CalculateRunCurrencyReward(_gameManager.StartWave, waveNumber));
     }
 
     public void Dispose()
