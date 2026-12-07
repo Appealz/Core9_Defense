@@ -143,11 +143,11 @@ public sealed class UpgradeView : MonoBehaviour
         _coreTabText.color = coreSelected ? Color.black : Color.white;
         _towerTabText.color = coreSelected ? Color.white : Color.black;
         _towerSelectorRoot.SetActive(!coreSelected);
-        _targetNameText.text = coreSelected ? "ALL TOWERS" : selectedTower.ToString().ToUpperInvariant();
+        _targetNameText.text = coreSelected ? GameLocalization.Text("upgrade.allTowers") : GameLocalization.Tower(selectedTower).ToUpperInvariant();
         if (!coreSelected && combatPower is CombatPowerResult stats)
         {
-            _targetNameText.text += $"   CP {stats.DisplayValue:N0}" +
-                $"   CRIT {stats.CriticalChance * 100f:0.##}%   CRIT DMG {stats.CriticalDamageMultiplier * 100f:0.##}%";
+            _targetNameText.text = GameLocalization.Text("upgrade.target", _targetNameText.text, stats.DisplayValue,
+                stats.CriticalChance * 100f, stats.CriticalDamageMultiplier * 100f);
         }
 
         for (int i = 0; i < _towerItems.Length; i++)

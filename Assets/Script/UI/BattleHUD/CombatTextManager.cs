@@ -44,7 +44,7 @@ public sealed class CombatTextManager : IUpdatable
         if (amount <= 0)
             return;
 
-        string message = amount == 1 ? "+1 Gem" : $"+{amount:N0} Gems";
+        string message = amount == 1 ? GameLocalization.Text("hud.gemOne") : GameLocalization.Text("hud.gems", amount);
         ShowMessageAsync(worldPosition, message, GemRewardColor).Forget();
     }
 

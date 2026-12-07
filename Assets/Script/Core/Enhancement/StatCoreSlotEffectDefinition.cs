@@ -11,7 +11,7 @@ public sealed class StatCoreSlotEffectDefinition : CoreSlotEffectDefinition
 
     public override string GetDescription()
     {
-        string statName = _statType == TowerStatType.AttackDamage ? "Attack Damage" : "Attack Speed";
+        string statName = GameLocalization.Content("stat." + _statType, _statType.ToString());
 
         if (_modifierType == StatModifierType.Percent)
             return $"{statName} +{_value * 100f:0.##}%";

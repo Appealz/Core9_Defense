@@ -14,6 +14,8 @@ public sealed class LobbyOptionsPresenter : IDisposable
         _view.CloseClicked += Hide;
         _view.BgmVolumeChanged += _audioSettings.SetBgmVolume;
         _view.SfxVolumeChanged += _audioSettings.SetSfxVolume;
+        _view.LanguageChanged += GameLocalization.Select;
+        GameLocalization.Changed += _view.RenderLanguage;
         _view.SetVisible(false);
     }
 
@@ -30,7 +32,8 @@ public sealed class LobbyOptionsPresenter : IDisposable
         if (!_view.IsVisible)
             return false;
 
-        Hide();
+        if (!_view.TryCloseLanguageDropdown())
+            Hide();
         return true;
     }
 
@@ -39,5 +42,7 @@ public sealed class LobbyOptionsPresenter : IDisposable
         _view.CloseClicked -= Hide;
         _view.BgmVolumeChanged -= _audioSettings.SetBgmVolume;
         _view.SfxVolumeChanged -= _audioSettings.SetSfxVolume;
+        _view.LanguageChanged -= GameLocalization.Select;
+        GameLocalization.Changed -= _view.RenderLanguage;
     }
 }

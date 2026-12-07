@@ -27,10 +27,10 @@ public class CoreRearrangementView : MonoBehaviour
             return;
         }
 
-        _titleText.text = "PREPARATION PHASE";
-        _descriptionText.text = "Prepare for the next wave.";
-        _autoAdvanceHintText.text = "Next wave starts when time runs out.";
-        _readyHintText.text = "When ready, tap READY to start the next wave.";
+        _titleText.text = GameLocalization.Text("label.prep");
+        _descriptionText.text = GameLocalization.Text("label.prepHint");
+        _autoAdvanceHintText.text = GameLocalization.Text("label.prepTimer");
+        _readyHintText.text = GameLocalization.Text("label.prepReady");
         _readyButton.onClick.AddListener(HandleReadyClicked);
     }
 

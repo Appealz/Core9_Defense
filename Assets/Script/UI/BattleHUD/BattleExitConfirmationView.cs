@@ -48,7 +48,7 @@ public sealed class BattleExitConfirmationView : MonoBehaviour
         _descriptionText.text = description;
         _confirmButtonLabel.text = confirmButtonLabel;
         _rewardLabelsText.text =
-            $"Coins Earned\nExit Penalty ({rewardQuote.PenaltyPercent}%)\nCoins Received";
+            GameLocalization.Text("battle.exitRewards", rewardQuote.PenaltyPercent);
         _rewardValuesText.text = string.Concat(
             FormatNumber(rewardQuote.EarnedCoins),
             "\n-",

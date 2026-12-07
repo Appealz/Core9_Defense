@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -33,7 +34,7 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
 
     private Canvas _selectionCanvas;
     private Button _confirmButton;
-    private Text _instructionText;
+    private TMP_Text _instructionText;
 
     private void Awake()
     {
@@ -86,7 +87,7 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
         ClearPreview();
 
         EnsureSelectionCanvas();
-        _instructionText.text = $"{pattern.PatternName} 강화 위치를 선택하세요";
+        _instructionText.text = GameLocalization.Text("pattern.choose", GameLocalization.Pattern(pattern));
         _selectionCanvas.gameObject.SetActive(true);
         _confirmButton.interactable = false;
         _pressAction.Enable();
@@ -297,7 +298,7 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
         _instructionText = CreateText(canvasObject.transform, "Instruction", new Vector2(0f, 650f));
         _instructionText.color = _instructionColor;
         _instructionText.fontSize = 42;
-        _instructionText.alignment = TextAnchor.MiddleCenter;
+        _instructionText.alignment = TextAlignmentOptions.Center;
 
         GameObject buttonObject = new GameObject(
             "ConfirmEnhancementButton",
@@ -318,25 +319,24 @@ public sealed class CoreSlotEnhancementSelectionController : MonoBehaviour
         _confirmButton = buttonObject.GetComponent<Button>();
         _confirmButton.onClick.AddListener(ConfirmSelection);
 
-        Text buttonText = CreateText(buttonObject.transform, "Label", Vector2.zero);
+        TMP_Text buttonText = CreateText(buttonObject.transform, "Label", Vector2.zero);
         RectTransform labelRect = buttonText.rectTransform;
         labelRect.anchorMin = Vector2.zero;
         labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = Vector2.zero;
         labelRect.offsetMax = Vector2.zero;
-        buttonText.text = "강화 위치 확정";
+        buttonText.text = GameLocalization.Text("pattern.confirm");
         buttonText.fontSize = 38;
-        buttonText.alignment = TextAnchor.MiddleCenter;
+        buttonText.alignment = TextAlignmentOptions.Center;
         buttonText.color = Color.white;
     }
 
-    private static Text CreateText(Transform parent, string objectName, Vector2 anchoredPosition)
+    private static TMP_Text CreateText(Transform parent, string objectName, Vector2 anchoredPosition)
     {
-        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
         textObject.transform.SetParent(parent, false);
 
-        Text text = textObject.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        TMP_Text text = textObject.GetComponent<TMP_Text>();
 
         RectTransform rect = text.rectTransform;
         rect.anchorMin = new Vector2(0.5f, 0.5f);

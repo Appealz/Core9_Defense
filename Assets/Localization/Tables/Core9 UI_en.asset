@@ -1,0 +1,730 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Core9 UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: bd21c1428c60ed14b958065338343468, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2094895104
+    m_Localized: Rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2157809664
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2162003968
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2162003969
+    m_Localized: TOWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198272
+    m_Localized: CORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198273
+    m_Localized: FLAT UPGRADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198274
+    m_Localized: RATE UPGRADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198275
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198276
+    m_Localized: UPGRADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198277
+    m_Localized: "\u2039  BACK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198278
+    m_Localized: Direct stat increases
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198279
+    m_Localized: Each stat unlocks at Flat Lv.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198280
+    m_Localized: EXIT GAME?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198281
+    m_Localized: Are you sure you want to exit?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198282
+    m_Localized: CANCEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198283
+    m_Localized: EXIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198284
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198285
+    m_Localized: BGM Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198286
+    m_Localized: SFX Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198287
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198288
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198289
+    m_Localized: INFO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198290
+    m_Localized: Game Version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198291
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198292
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198293
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198294
+    m_Localized: PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198295
+    m_Localized: SOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198296
+    m_Localized: BGM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198297
+    m_Localized: SFX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198298
+    m_Localized: RETURN TO LOBBY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198299
+    m_Localized: RESTART GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198300
+    m_Localized: RESUME GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198301
+    m_Localized: 3x LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198302
+    m_Localized: Auto-Skip Prep Phase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198303
+    m_Localized: Auto-Skip Next Prep Phase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198304
+    m_Localized: PREPARATION PHASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198305
+    m_Localized: Prepare for the next wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198306
+    m_Localized: Next wave starts when time runs out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198307
+    m_Localized: When ready, tap READY to start the next wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198308
+    m_Localized: Collected Gems will be kept.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198309
+    m_Localized: TAP !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198310
+    m_Localized: 'CORE9
+
+      DEFENSE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198311
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198312
+    m_Localized: "\uD55C\uAD6D\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198313
+    m_Localized: ALL TOWERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198314
+    m_Localized: '{0}   CP {1:N0}   CRIT {2:0.##}%   CRIT DMG {3:0.##}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198315
+    m_Localized: UNAVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198438
+    m_Localized: SPD CAP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198439
+    m_Localized: '{0:N0}
+
+      LOW COIN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198316
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198317
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198318
+    m_Localized: MAX LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198319
+    m_Localized: Flat Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198320
+    m_Localized: ATK / SPD / HP Flat Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198321
+    m_Localized: Crit Chance Flat Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198322
+    m_Localized: '{0} / Lv'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198323
+    m_Localized: Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198324
+    m_Localized: Lv.{0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198325
+    m_Localized: Lv. {0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198326
+    m_Localized: Total {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198327
+    m_Localized: Cost {0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198328
+    m_Localized: Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198329
+    m_Localized: ATK {0}    ASPD {1}    MAX HP {2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198330
+    m_Localized: "<color=#FFA43B>\u25CF TOWER UPGRADE</color>  <color=#61D17C>\u25CF
+      CORE UPGRADE</color>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198331
+    m_Localized: WAVE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198332
+    m_Localized: Score {0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198333
+    m_Localized: Reward {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198334
+    m_Localized: +1 Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198335
+    m_Localized: +{0:N0} Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198336
+    m_Localized: RETURN TO LOBBY?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198337
+    m_Localized: Are you sure you want to return to the lobby?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198338
+    m_Localized: RETURN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198339
+    m_Localized: RESTART GAME?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198340
+    m_Localized: Are you sure you want to restart the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198341
+    m_Localized: RESTART
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198342
+    m_Localized: 'Coins Earned
+
+      Exit Penalty ({0}%)
+
+      Coins Received'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198343
+    m_Localized: GAME OVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198344
+    m_Localized: All Towers Destroyed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198345
+    m_Localized: Score  {0:N0}     Wave  {1}     Currency  {2:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198346
+    m_Localized: "\u25B6  Watch Ad to Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198347
+    m_Localized: Continue Already Used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198348
+    m_Localized: End Run & Claim Rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198349
+    m_Localized: GAME RESULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198350
+    m_Localized: "Score {0:N0}  \xB7  Wave {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198351
+    m_Localized: Currency Earned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198352
+    m_Localized: Watch Ad to Get {0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198353
+    m_Localized: 'Total Earned: {0:N0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198354
+    m_Localized: "\u25B6  Watch Ad for 2x Rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198355
+    m_Localized: 2x Rewards Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198356
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198357
+    m_Localized: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198358
+    m_Localized: 'Reward Selection {0} / {1}
+
+      Time Left: {2}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198359
+    m_Localized: Bronze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198360
+    m_Localized: Silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198361
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198362
+    m_Localized: Platinum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198363
+    m_Localized: Basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198364
+    m_Localized: Rapid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198365
+    m_Localized: Burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198366
+    m_Localized: Bomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198367
+    m_Localized: Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198368
+    m_Localized: Area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198369
+    m_Localized: Attack Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198370
+    m_Localized: Attack Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198371
+    m_Localized: Max HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198372
+    m_Localized: Critical Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198373
+    m_Localized: Critical Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198374
+    m_Localized: Attack Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198375
+    m_Localized: Projectile Count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198376
+    m_Localized: Spread Angle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198377
+    m_Localized: Projectile Spacing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198378
+    m_Localized: Burst Shot Count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198379
+    m_Localized: Laser Width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198385
+    m_Localized: Select a position for {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198386
+    m_Localized: Confirm Position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198387
+    m_Localized: Gold +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198388
+    m_Localized: Regenerate {0} every {1:0.##}s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198389
+    m_Localized: '{0:0.##} HP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198390
+    m_Localized: '{0:0.##}% Max HP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198391
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198392
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198393
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198394
+    m_Localized: Attack Damage Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198395
+    m_Localized: Attack Damage Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198396
+    m_Localized: Attack Damage Up(%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198397
+    m_Localized: Attack Speed Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198398
+    m_Localized: Critical Chance Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198399
+    m_Localized: Max HP Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198400
+    m_Localized: Max HP Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198401
+    m_Localized: Reinforced Core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198402
+    m_Localized: Golden Cross Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198403
+    m_Localized: L-Shaped Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198404
+    m_Localized: Speed Core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198405
+    m_Localized: Accelerated Cross
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198406
+    m_Localized: Rapid Corner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198407
+    m_Localized: Regeneration Matrix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198408
+    m_Localized: Basic Tower Reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198409
+    m_Localized: Basic Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198410
+    m_Localized: Basic Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198411
+    m_Localized: Basic Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198412
+    m_Localized: Rapid Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198413
+    m_Localized: Rapid Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198414
+    m_Localized: Rapid Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198415
+    m_Localized: Rapid Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198416
+    m_Localized: Burst Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198417
+    m_Localized: Burst Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198418
+    m_Localized: Burst Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198419
+    m_Localized: Burst Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198420
+    m_Localized: Bomb Tower Reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198421
+    m_Localized: Bomb Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198422
+    m_Localized: Bomb Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198423
+    m_Localized: Bomb Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198424
+    m_Localized: Laser Tower Reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198425
+    m_Localized: Laser Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198426
+    m_Localized: Laser Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198427
+    m_Localized: Laser Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198428
+    m_Localized: Area Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198429
+    m_Localized: Area Tower Lv.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198430
+    m_Localized: Area Tower Lv.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198431
+    m_Localized: Area Tower Lv.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198432
+    m_Localized: Add "One" Basic Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198433
+    m_Localized: Place a new Rapid Tower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198434
+    m_Localized: Place a new Burst Tower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198435
+    m_Localized: Add "One" Bomb Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198436
+    m_Localized: Add "One" Laser Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198437
+    m_Localized: Place a new Area Tower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593822883840
+    m_Localized: Single
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409792
+    m_Localized: Reverse L Shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409793
+    m_Localized: L Shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409794
+    m_Localized: Diagonal Cross
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409795
+    m_Localized: Cross
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1149308113883136
+    m_Localized: Combat Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1149308180992000
+    m_Localized: Highest Wave
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

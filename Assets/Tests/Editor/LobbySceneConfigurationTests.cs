@@ -77,7 +77,7 @@ public sealed class LobbySceneConfigurationTests
             "_bgmValueText",
             "_sfxSlider",
             "_sfxValueText",
-            "_languageValueText",
+            "_languageDropdown",
             "_versionValueText",
             "_closeButton");
 
@@ -91,6 +91,8 @@ public sealed class LobbySceneConfigurationTests
             .FindProperty("_bgmSlider").objectReferenceValue;
         Slider sfxSlider = (Slider)serializedOptionsView
             .FindProperty("_sfxSlider").objectReferenceValue;
+        var languageDropdown = (TMP_Dropdown)serializedOptionsView
+            .FindProperty("_languageDropdown").objectReferenceValue;
         Assert.That(optionsRoot.activeSelf, Is.False);
         Assert.That(optionsRoot.transform.parent.name, Is.EqualTo("LobbyCanvas"));
         Assert.That(optionsDim.GetComponent<Image>().raycastTarget, Is.True);
@@ -123,7 +125,13 @@ public sealed class LobbySceneConfigurationTests
             $"OptionsPanel children: {string.Join(", ", GetDirectChildNames(optionsPanel.transform))}");
         Assert.That(audioHeader.GetComponent<TMP_Text>().text, Is.EqualTo("AUDIO"));
         Assert.That(optionsPanel.transform.Find("LanguageHeader").GetComponent<TMP_Text>().text, Is.EqualTo("LANGUAGE"));
-        Assert.That(optionsPanel.transform.Find("LanguageValueText").GetComponent<TMP_Text>().text, Is.EqualTo("English"));
+        Assert.That(languageDropdown.transform.parent, Is.SameAs(optionsPanel.transform));
+        Assert.That(languageDropdown.captionText.text, Is.EqualTo("English"));
+        Assert.That(languageDropdown.template.gameObject.activeSelf, Is.False);
+        Assert.That(languageDropdown.template.GetComponent<ScrollRect>(), Is.Not.Null);
+        Assert.That(languageDropdown.template.GetComponentInChildren<Toggle>(true), Is.Not.Null);
+        Assert.That(languageDropdown.options, Is.Empty);
+        Assert.That(FindGameObject(scene, "Logo").GetComponent<LocalizedLabel>(), Is.Null);
         Assert.That(optionsPanel.transform.Find("InfoHeader").GetComponent<TMP_Text>().text, Is.EqualTo("INFO"));
         Assert.That(closeButton.transform.Find("Label").GetComponent<TMP_Text>().text, Is.EqualTo("CLOSE"));
         Assert.That(

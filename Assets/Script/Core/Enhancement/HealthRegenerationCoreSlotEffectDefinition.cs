@@ -9,10 +9,10 @@ public sealed class HealthRegenerationCoreSlotEffectDefinition : CoreSlotEffectD
 
     public override string GetDescription()
     {
-        string flat = _flatHealing > 0f ? $"{_flatHealing:0.##} HP" : string.Empty;
-        string percent = _maxHpPercentHealing > 0f ? $"{_maxHpPercentHealing * 100f:0.##}% Max HP" : string.Empty;
+        string flat = _flatHealing > 0f ? GameLocalization.Text("reward.flatHp", _flatHealing) : string.Empty;
+        string percent = _maxHpPercentHealing > 0f ? GameLocalization.Text("reward.percentHp", _maxHpPercentHealing * 100f) : string.Empty;
         string amount = flat.Length > 0 && percent.Length > 0 ? $"{flat} + {percent}" : flat + percent;
-        return $"Regenerate {amount} every {_interval:0.##}s";
+        return GameLocalization.Text("reward.regen", amount, _interval);
     }
 
     protected override CoreSlotEffect CreateEffect(

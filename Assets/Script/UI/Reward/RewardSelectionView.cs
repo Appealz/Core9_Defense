@@ -70,8 +70,7 @@ public class RewardSelectionView : MonoBehaviour
             return;
 
         _selectionProgressText.text =
-            $"Reward Selection {_currentSelection} / {_totalSelections}\n" +
-            $"Time Left: {_remainingSeconds}s";
+            GameLocalization.Text("reward.progress", _currentSelection, _totalSelections, _remainingSeconds);
     }
 
     private void OnDestroy()

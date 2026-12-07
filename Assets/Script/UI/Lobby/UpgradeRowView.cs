@@ -95,7 +95,7 @@ public sealed class UpgradeRowView : MonoBehaviour
         _statType = data.StatType;
         _kind = data.Kind;
         _statNameText.text = data.DisplayName;
-        _levelText.text = data.MaxLevel > 0 ? $"Lv.{data.Level}/{data.MaxLevel}" : $"Lv.{data.Level}";
+        _levelText.text = data.MaxLevel > 0 ? GameLocalization.Text("upgrade.levelMax", data.Level, data.MaxLevel) : GameLocalization.Text("upgrade.level", data.Level);
         _amountText.text = data.AccumulatedAmount;
         _lockGroup.SetActive(!data.IsUnlocked);
         _purchaseButton.interactable = data.CanPurchase;

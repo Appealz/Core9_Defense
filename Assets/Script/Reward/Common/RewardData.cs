@@ -28,7 +28,14 @@ public class RewardData : ScriptableObject
 
     public string RewardId => _rewardId;
     public string RewardName => _rewardName;
-    public string Description => _rewardDefinition?.GetDescription(_description) ?? _description;
+    public string Description
+    {
+        get
+        {
+            string fallback = GameLocalization.Content("reward.description." + RewardId, _description);
+            return _rewardDefinition?.GetDescription(fallback) ?? fallback;
+        }
+    }
     public Sprite Icon => _icon;
     public RewardRarity Rarity => _rarity;
     public RewardCategory Category => _category;

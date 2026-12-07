@@ -18,7 +18,7 @@ public sealed class GlobalStatRewardDefinition : RewardDefinition
 
     public override string GetDescription(string fallbackDescription)
     {
-        string statName = GetStatName();
+        string statName = GameLocalization.Stat(_statType, GetStatName());
 
         if (_statType == TowerStatType.CriticalChance && _modifierType == StatModifierType.Flat)
             return $"{statName} +{_value * 100f:0.##}%p";

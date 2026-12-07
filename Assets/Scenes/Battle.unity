@@ -244,7 +244,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.7058824}
+  m_Color: {r: 0.02, g: 0.03, b: 0.055, a: 0.7058824}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -795,8 +795,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -90}
-  m_SizeDelta: {x: 700, y: 80}
+  m_AnchoredPosition: {x: 0, y: -385}
+  m_SizeDelta: {x: 700, y: 120}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &369904268
 MonoBehaviour:
@@ -3307,6 +3307,7 @@ GameObject:
   - component: {fileID: 1414388892}
   - component: {fileID: 1414388894}
   - component: {fileID: 1414388893}
+  - component: {fileID: 1414388895}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -4468,6 +4469,7 @@ GameObject:
   - component: {fileID: 3100000021}
   - component: {fileID: 3100000022}
   - component: {fileID: 3100000023}
+  - component: {fileID: 3100000024}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -4769,6 +4771,7 @@ GameObject:
   - component: {fileID: 3100000051}
   - component: {fileID: 3100000052}
   - component: {fileID: 3100000053}
+  - component: {fileID: 3100000054}
   m_Layer: 5
   m_Name: PausedTitle
   m_TagString: Untagged
@@ -4906,6 +4909,7 @@ GameObject:
   - component: {fileID: 3100000061}
   - component: {fileID: 3100000062}
   - component: {fileID: 3100000063}
+  - component: {fileID: 3100000064}
   m_Layer: 5
   m_Name: SettingsTitle
   m_TagString: Untagged
@@ -5118,6 +5122,7 @@ GameObject:
   - component: {fileID: 3100000081}
   - component: {fileID: 3100000082}
   - component: {fileID: 3100000083}
+  - component: {fileID: 3100000084}
   m_Layer: 5
   m_Name: SoundTitle
   m_TagString: Untagged
@@ -5255,6 +5260,7 @@ GameObject:
   - component: {fileID: 3100000091}
   - component: {fileID: 3100000092}
   - component: {fileID: 3100000093}
+  - component: {fileID: 3100000094}
   m_Layer: 5
   m_Name: BGMLabel
   m_TagString: Untagged
@@ -5520,6 +5526,7 @@ GameObject:
   - component: {fileID: 3100000111}
   - component: {fileID: 3100000112}
   - component: {fileID: 3100000113}
+  - component: {fileID: 3100000114}
   m_Layer: 5
   m_Name: SFXLabel
   m_TagString: Untagged
@@ -5981,6 +5988,7 @@ GameObject:
   - component: {fileID: 3100000151}
   - component: {fileID: 3100000152}
   - component: {fileID: 3100000153}
+  - component: {fileID: 3100000154}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6239,6 +6247,7 @@ GameObject:
   - component: {fileID: 3100000171}
   - component: {fileID: 3100000172}
   - component: {fileID: 3100000173}
+  - component: {fileID: 3100000174}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6497,6 +6506,7 @@ GameObject:
   - component: {fileID: 3100000191}
   - component: {fileID: 3100000192}
   - component: {fileID: 3100000193}
+  - component: {fileID: 3100000194}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -7383,6 +7393,7 @@ GameObject:
   - component: {fileID: 3300000041}
   - component: {fileID: 3300000042}
   - component: {fileID: 3300000043}
+  - component: {fileID: 3300000044}
   m_Layer: 0
   m_Name: TripleSpeedLockText
   m_TagString: Untagged
@@ -7813,6 +7824,7 @@ GameObject:
   - component: {fileID: 3400000121}
   - component: {fileID: 3400000122}
   - component: {fileID: 3400000123}
+  - component: {fileID: 3400000124}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -8227,6 +8239,7 @@ GameObject:
   - component: {fileID: 3400000221}
   - component: {fileID: 3400000222}
   - component: {fileID: 3400000223}
+  - component: {fileID: 3400000224}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -8641,6 +8654,7 @@ GameObject:
   - component: {fileID: 3400000321}
   - component: {fileID: 3400000322}
   - component: {fileID: 3400000323}
+  - component: {fileID: 3400000324}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -8778,6 +8792,7 @@ GameObject:
   - component: {fileID: 3400000401}
   - component: {fileID: 3400000402}
   - component: {fileID: 3400000403}
+  - component: {fileID: 3400000404}
   m_Layer: 5
   m_Name: PreparationTitle
   m_TagString: Untagged
@@ -8915,6 +8930,7 @@ GameObject:
   - component: {fileID: 3400000411}
   - component: {fileID: 3400000412}
   - component: {fileID: 3400000413}
+  - component: {fileID: 3400000414}
   m_Layer: 5
   m_Name: PreparationDescription
   m_TagString: Untagged
@@ -9052,6 +9068,7 @@ GameObject:
   - component: {fileID: 3400000421}
   - component: {fileID: 3400000422}
   - component: {fileID: 3400000423}
+  - component: {fileID: 3400000424}
   m_Layer: 5
   m_Name: AutoAdvanceHint
   m_TagString: Untagged
@@ -9189,6 +9206,7 @@ GameObject:
   - component: {fileID: 3400000431}
   - component: {fileID: 3400000432}
   - component: {fileID: 3400000433}
+  - component: {fileID: 3400000434}
   m_Layer: 5
   m_Name: ReadyHint
   m_TagString: Untagged
@@ -10638,6 +10656,7 @@ GameObject:
   - component: {fileID: 4100000071}
   - component: {fileID: 4100000072}
   - component: {fileID: 4100000073}
+  - component: {fileID: 4100000074}
   m_Layer: 5
   m_Name: GemsNoticeText
   m_TagString: Untagged
@@ -10844,6 +10863,7 @@ GameObject:
   - component: {fileID: 4100000086}
   - component: {fileID: 4100000087}
   - component: {fileID: 4100000088}
+  - component: {fileID: 4100000089}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -11125,6 +11145,266 @@ MonoBehaviour:
   m_isRichText: 1
   m_isOrthographic: 1
 
+--- !u!114 &1414388895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1414388891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.ready
+--- !u!114 &3100000024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.settings
+--- !u!114 &3100000054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.paused
+--- !u!114 &3100000064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.settings
+--- !u!114 &3100000084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.sound
+--- !u!114 &3100000094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.bgm
+--- !u!114 &3100000114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.sfx
+--- !u!114 &3100000154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.returnLobby
+--- !u!114 &3100000174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.restartGame
+--- !u!114 &3100000194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.resume
+--- !u!114 &3300000044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3300000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.speedLocked
+--- !u!114 &3400000124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.autoSkip
+--- !u!114 &3400000224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.autoSkip
+--- !u!114 &3400000324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.autoSkipNext
+--- !u!114 &3400000404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.prep
+--- !u!114 &3400000414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.prepHint
+--- !u!114 &3400000424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.prepTimer
+--- !u!114 &3400000434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400000430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.prepReady
+--- !u!114 &4100000074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4100000070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.keepGems
+--- !u!114 &4100000089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4100000085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.cancel
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

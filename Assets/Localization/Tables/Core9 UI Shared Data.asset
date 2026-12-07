@@ -1,0 +1,724 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Core9 UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Core9 UI
+  m_TableCollectionNameGuidString: bd21c1428c60ed14b958065338343468
+  m_Entries:
+  - m_Id: 2094895104
+    m_Key: label.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2157809664
+    m_Key: label.upgradeTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2162003968
+    m_Key: label.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2162003969
+    m_Key: label.tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198272
+    m_Key: label.core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198273
+    m_Key: label.flat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198274
+    m_Key: label.rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198275
+    m_Key: label.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198276
+    m_Key: label.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198277
+    m_Key: label.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198278
+    m_Key: label.flatHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198279
+    m_Key: label.rateHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198280
+    m_Key: label.exitTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198281
+    m_Key: label.exitHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198282
+    m_Key: label.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198283
+    m_Key: label.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198284
+    m_Key: label.audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198285
+    m_Key: label.bgmVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198286
+    m_Key: label.sfxVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198287
+    m_Key: label.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198288
+    m_Key: label.languageRow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198289
+    m_Key: label.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198290
+    m_Key: label.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198291
+    m_Key: label.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198292
+    m_Key: label.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198293
+    m_Key: label.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198294
+    m_Key: label.paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198295
+    m_Key: label.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198296
+    m_Key: label.bgm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198297
+    m_Key: label.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198298
+    m_Key: label.returnLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198299
+    m_Key: label.restartGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198300
+    m_Key: label.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198301
+    m_Key: label.speedLocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198302
+    m_Key: label.autoSkip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198303
+    m_Key: label.autoSkipNext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198304
+    m_Key: label.prep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198305
+    m_Key: label.prepHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198306
+    m_Key: label.prepTimer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198307
+    m_Key: label.prepReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198308
+    m_Key: label.keepGems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198309
+    m_Key: label.tap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198310
+    m_Key: label.brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198311
+    m_Key: language.english
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198312
+    m_Key: language.korean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198313
+    m_Key: upgrade.allTowers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198314
+    m_Key: upgrade.target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198315
+    m_Key: upgrade.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198438
+    m_Key: upgrade.speedCap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198439
+    m_Key: upgrade.insufficientCoins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198316
+    m_Key: upgrade.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198317
+    m_Key: upgrade.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198318
+    m_Key: upgrade.maxLevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198319
+    m_Key: upgrade.unlockFlat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198320
+    m_Key: upgrade.unlockBase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198321
+    m_Key: upgrade.unlockCrit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198322
+    m_Key: upgrade.perLevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198323
+    m_Key: upgrade.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198324
+    m_Key: upgrade.levelMax
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198325
+    m_Key: gold.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198326
+    m_Key: gold.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198327
+    m_Key: gold.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198328
+    m_Key: gold.tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198329
+    m_Key: gold.statSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198330
+    m_Key: gold.legend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198331
+    m_Key: hud.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198332
+    m_Key: hud.score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198333
+    m_Key: hud.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198334
+    m_Key: hud.gemOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198335
+    m_Key: hud.gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198336
+    m_Key: battle.returnTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198337
+    m_Key: battle.returnHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198338
+    m_Key: battle.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198339
+    m_Key: battle.restartTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198340
+    m_Key: battle.restartHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198341
+    m_Key: battle.restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198342
+    m_Key: battle.exitRewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198343
+    m_Key: result.gameOver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198344
+    m_Key: result.destroyed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198345
+    m_Key: result.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198346
+    m_Key: result.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198347
+    m_Key: result.continueUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198348
+    m_Key: result.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198349
+    m_Key: result.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198350
+    m_Key: result.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198351
+    m_Key: result.currency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198352
+    m_Key: result.watchToGet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198353
+    m_Key: result.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198354
+    m_Key: result.double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198355
+    m_Key: result.doubleUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198356
+    m_Key: result.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198357
+    m_Key: result.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198358
+    m_Key: reward.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198359
+    m_Key: rarity.Bronze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198360
+    m_Key: rarity.Silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198361
+    m_Key: rarity.Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198362
+    m_Key: rarity.Platinum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198363
+    m_Key: tower.Basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198364
+    m_Key: tower.Rapid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198365
+    m_Key: tower.Burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198366
+    m_Key: tower.Bomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198367
+    m_Key: tower.Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198368
+    m_Key: tower.Area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198369
+    m_Key: stat.AttackDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198370
+    m_Key: stat.AttackSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198371
+    m_Key: stat.MaxHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198372
+    m_Key: stat.CriticalChance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198373
+    m_Key: stat.CriticalDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198374
+    m_Key: stat.AttackRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198375
+    m_Key: stat.ProjectileCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198376
+    m_Key: stat.SpreadAngle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198377
+    m_Key: stat.ProjectileSpacing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198378
+    m_Key: stat.BurstShotCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198379
+    m_Key: stat.LaserWidth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198385
+    m_Key: pattern.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198386
+    m_Key: pattern.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198387
+    m_Key: reward.goldAmount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198388
+    m_Key: reward.regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198389
+    m_Key: reward.flatHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198390
+    m_Key: reward.percentHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198391
+    m_Key: reward.name.GoldData
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198392
+    m_Key: reward.name.GoldData_Silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198393
+    m_Key: reward.name.GoldData_Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198394
+    m_Key: reward.name.AttackDamageFlatReward_Bronze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198395
+    m_Key: reward.name.AttackDamageFlatReward_Silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198396
+    m_Key: reward.name.AttackDamagePercentReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198397
+    m_Key: reward.name.AttackSpeedPercentReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198398
+    m_Key: reward.name.CriticalChanceReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198399
+    m_Key: reward.name.MaxHpFlatReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198400
+    m_Key: reward.name.MaxHpPercentReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198401
+    m_Key: reward.name.CoreSlotDamageSingleReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198402
+    m_Key: reward.name.CoreSlotDamageGoldCrossReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198403
+    m_Key: reward.name.CoreSlotDamageLShapeReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198404
+    m_Key: reward.name.CoreSlotSpeedSingleReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198405
+    m_Key: reward.name.CoreSlotSpeedCrossReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198406
+    m_Key: reward.name.CoreSlotSpeedReverseLReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198407
+    m_Key: reward.name.CoreSlotRegenerationDiagonalReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198408
+    m_Key: reward.name.BasicTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198409
+    m_Key: reward.name.BasicTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198410
+    m_Key: reward.name.BasicTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198411
+    m_Key: reward.name.BasicTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198412
+    m_Key: reward.name.RapidTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198413
+    m_Key: reward.name.RapidTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198414
+    m_Key: reward.name.RapidTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198415
+    m_Key: reward.name.RapidTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198416
+    m_Key: reward.name.BurstTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198417
+    m_Key: reward.name.BurstTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198418
+    m_Key: reward.name.BurstTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198419
+    m_Key: reward.name.BurstTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198420
+    m_Key: reward.name.BombTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198421
+    m_Key: reward.name.BombTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198422
+    m_Key: reward.name.BombTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198423
+    m_Key: reward.name.BombTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198424
+    m_Key: reward.name.LaserTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198425
+    m_Key: reward.name.LaserTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198426
+    m_Key: reward.name.LaserTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198427
+    m_Key: reward.name.LaserTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198428
+    m_Key: reward.name.AreaTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198429
+    m_Key: reward.name.AreaTowerUpgradeLv1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198430
+    m_Key: reward.name.AreaTowerUpgradeLv2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198431
+    m_Key: reward.name.AreaTowerUpgradeLv3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198432
+    m_Key: reward.description.BasicTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198433
+    m_Key: reward.description.RapidTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198434
+    m_Key: reward.description.BurstTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198435
+    m_Key: reward.description.BombTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198436
+    m_Key: reward.description.LaserTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2166198437
+    m_Key: reward.description.AreaTowerReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593822883840
+    m_Key: pattern.SinglePattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409792
+    m_Key: pattern.ReverseLShapePattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409793
+    m_Key: pattern.LShapePattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409794
+    m_Key: pattern.DiagonalCrossPattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7593877409795
+    m_Key: pattern.CrossPattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1149308113883136
+    m_Key: lobby.combatPower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1149308180992000
+    m_Key: lobby.highestWave
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3588158430567202919
+  references:
+    version: 2
+    RefIds:
+    - rid: 3588158430567202919
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796339589610

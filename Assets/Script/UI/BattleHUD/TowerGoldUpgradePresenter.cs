@@ -93,7 +93,7 @@ public sealed class TowerGoldUpgradePresenter : IDisposable
             return;
         }
 
-        _view.ShowTower(tower.DisplayName);
+        _view.ShowTower(GameLocalization.Tower(tower.TowerType, tower.DisplayName));
         RefreshStatSummary();
         RefreshItems();
     }
@@ -106,11 +106,10 @@ public sealed class TowerGoldUpgradePresenter : IDisposable
             return;
 
         _view.SetStatSummary(
-            $"ATK {FormatStat(summary.Final.AttackDamage, summary.NonCore.AttackDamage - summary.Base.AttackDamage, summary.Final.AttackDamage - summary.NonCore.AttackDamage)}" +
-            $"    ASPD {FormatStat(summary.Final.AttackSpeed, summary.NonCore.AttackSpeed - summary.Base.AttackSpeed, summary.Final.AttackSpeed - summary.NonCore.AttackSpeed, "/s")}" +
-            $"    MAX HP {FormatStat(summary.Final.MaxHp, summary.NonCore.MaxHp - summary.Base.MaxHp, summary.Final.MaxHp - summary.NonCore.MaxHp)}",
-            $"<color={TowerUpgradeColor}>● TOWER UPGRADE</color>  " +
-            $"<color={CoreUpgradeColor}>● CORE UPGRADE</color>");
+            GameLocalization.Text("gold.statSummary", FormatStat(summary.Final.AttackDamage, summary.NonCore.AttackDamage - summary.Base.AttackDamage, summary.Final.AttackDamage - summary.NonCore.AttackDamage),
+                FormatStat(summary.Final.AttackSpeed, summary.NonCore.AttackSpeed - summary.Base.AttackSpeed, summary.Final.AttackSpeed - summary.NonCore.AttackSpeed, "/s"),
+                FormatStat(summary.Final.MaxHp, summary.NonCore.MaxHp - summary.Base.MaxHp, summary.Final.MaxHp - summary.NonCore.MaxHp)),
+            GameLocalization.Text("gold.legend"));
     }
 
     private void RefreshItems()

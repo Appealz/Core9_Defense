@@ -1,0 +1,174 @@
+label.rank	Rank	랭킹
+label.upgradeTitle	Upgrade	강화
+label.options	Settings	설정
+label.tower	TOWER	타워
+label.core	CORE	코어
+label.flat	FLAT UPGRADES	고정 강화
+label.rate	RATE UPGRADES	비율 강화
+label.play	Play	게임 시작
+label.upgrade	UPGRADE	강화
+label.back	‹  BACK	‹  뒤로
+label.flatHint	Direct stat increases	능력치를 직접 높입니다
+label.rateHint	Each stat unlocks at Flat Lv.10	능력치별 고정 강화 Lv.10에서 해금
+label.exitTitle	EXIT GAME?	게임을 종료할까요?
+label.exitHint	Are you sure you want to exit?	게임을 종료하시겠습니까?
+label.cancel	CANCEL	취소
+label.exit	EXIT	종료
+label.audio	AUDIO	오디오
+label.bgmVolume	BGM Volume	배경 음악 음량
+label.sfxVolume	SFX Volume	효과음 음량
+label.language	LANGUAGE	언어
+label.languageRow	Language	표시 언어
+label.info	INFO	정보
+label.version	Game Version	게임 버전
+label.close	CLOSE	닫기
+label.ready	READY	준비 완료
+label.settings	SETTINGS	설정
+label.paused	PAUSED	일시 정지
+label.sound	SOUND	소리
+label.bgm	BGM	배경 음악
+label.sfx	SFX	효과음
+label.returnLobby	RETURN TO LOBBY	로비로 돌아가기
+label.restartGame	RESTART GAME	게임 다시 시작
+label.resume	RESUME GAME	계속하기
+label.speedLocked	3x LOCKED	3배속 잠김
+label.autoSkip	Auto-Skip Prep Phase	준비 단계 자동 건너뛰기
+label.autoSkipNext	Auto-Skip Next Prep Phase	다음 준비 단계 건너뛰기
+label.prep	PREPARATION PHASE	준비 단계
+label.prepHint	Prepare for the next wave.	다음 웨이브를 준비하세요.
+label.prepTimer	Next wave starts when time runs out.	시간이 끝나면 다음 웨이브가 시작됩니다.
+label.prepReady	When ready, tap READY to start the next wave.	준비가 끝나면 준비 완료를 눌러 다음 웨이브를 시작하세요.
+label.keepGems	Collected Gems will be kept.	획득한 보석은 유지됩니다.
+label.tap	TAP !	터치!
+label.brand	CORE9\nDEFENSE	CORE9\nDEFENSE
+lobby.combatPower	Combat Power	종합 전투력
+lobby.highestWave	Highest Wave	최고 도달 웨이브
+language.english	English	English
+language.korean	한국어	한국어
+upgrade.allTowers	ALL TOWERS	모든 타워
+upgrade.target	{0}   CP {1:N0}   CRIT {2:0.##}%   CRIT DMG {3:0.##}%	{0}   전투력 {1:N0}   치명타 {2:0.##}%   치명타 피해 {3:0.##}%
+upgrade.unavailable	UNAVAILABLE	구매 불가
+upgrade.speedCap	SPD CAP	공속 상한
+upgrade.insufficientCoins	{0:N0}\nLOW COIN	{0:N0}\n코인 부족
+upgrade.locked	LOCKED	잠김
+upgrade.max	MAX	최대
+upgrade.maxLevel	MAX LEVEL	최대 레벨
+upgrade.unlockFlat	Flat Lv.{0}	고정 Lv.{0}
+upgrade.unlockBase	ATK / SPD / HP Flat Lv.{0}	공격력·공격 속도·체력 고정 Lv.{0}
+upgrade.unlockCrit	Crit Chance Flat Lv.{0}	치명타 확률 고정 Lv.{0}
+upgrade.perLevel	{0} / Lv	{0}/레벨
+upgrade.level	Lv.{0}	Lv.{0}
+upgrade.levelMax	Lv.{0}/{1}	Lv.{0}/{1}
+gold.level	Lv. {0:N0}	Lv. {0:N0}
+gold.total	Total {0}	합계 {0}
+gold.cost	Cost {0:N0}	비용 {0:N0}
+gold.tower	Tower	타워
+gold.statSummary	ATK {0}    ASPD {1}    MAX HP {2}	공격력 {0}    공격 속도 {1}    최대 체력 {2}
+gold.legend	<color=#FFA43B>● TOWER UPGRADE</color>  <color=#61D17C>● CORE UPGRADE</color>	<color=#FFA43B>● 타워 강화</color>  <color=#61D17C>● 코어 강화</color>
+hud.wave	WAVE {0}	웨이브 {0}
+hud.score	Score {0:N0}	점수 {0:N0}
+hud.reward	Reward {0}	보상 {0}
+hud.gemOne	+1 Gem	보석 +1
+hud.gems	+{0:N0} Gems	보석 +{0:N0}
+battle.returnTitle	RETURN TO LOBBY?	로비로 돌아갈까요?
+battle.returnHint	Are you sure you want to return to the lobby?	로비로 돌아가시겠습니까?
+battle.return	RETURN	돌아가기
+battle.restartTitle	RESTART GAME?	게임을 다시 시작할까요?
+battle.restartHint	Are you sure you want to restart the game?	게임을 다시 시작하시겠습니까?
+battle.restart	RESTART	다시 시작
+battle.exitRewards	Coins Earned\nExit Penalty ({0}%)\nCoins Received	획득 코인\n종료 차감 ({0}%)\n수령 코인
+result.gameOver	GAME OVER	게임 오버
+result.destroyed	All Towers Destroyed	모든 타워가 파괴되었습니다
+result.stats	Score  {0:N0}     Wave  {1}     Currency  {2:N0}	점수  {0:N0}     웨이브  {1}     재화  {2:N0}
+result.continue	▶  Watch Ad to Continue	▶  광고 보고 계속하기
+result.continueUsed	Continue Already Used	이어하기 사용 완료
+result.finish	End Run & Claim Rewards	종료하고 보상 받기
+result.title	GAME RESULT	게임 결과
+result.summary	Score {0:N0}  ·  Wave {1}	점수 {0:N0}  ·  웨이브 {1}
+result.currency	Currency Earned	획득 재화
+result.watchToGet	Watch Ad to Get {0:N0}	광고 시청 시 {0:N0} 획득
+result.total	Total Earned: {0:N0}	총 획득량: {0:N0}
+result.double	▶  Watch Ad for 2x Rewards	▶  광고 보고 보상 2배 받기
+result.doubleUsed	2x Rewards Claimed	2배 보상 수령 완료
+result.retry	Retry	재도전
+result.menu	Main Menu	메인 메뉴
+reward.progress	Reward Selection {0} / {1}\nTime Left: {2}s	보상 선택 {0} / {1}  ·  {2}초 남음
+rarity.Bronze	Bronze	브론즈
+rarity.Silver	Silver	실버
+rarity.Gold	Gold	골드
+rarity.Platinum	Platinum	플래티넘
+tower.Basic	Basic	기본
+tower.Rapid	Rapid	속사
+tower.Burst	Burst	점사
+tower.Bomb	Bomb	폭탄
+tower.Laser	Laser	레이저
+tower.Area	Area	광역
+stat.AttackDamage	Attack Damage	공격력
+stat.AttackSpeed	Attack Speed	공격 속도
+stat.MaxHp	Max HP	최대 체력
+stat.CriticalChance	Critical Chance	치명타 확률
+stat.CriticalDamage	Critical Damage	치명타 피해
+stat.AttackRange	Attack Range	공격 범위
+stat.ProjectileCount	Projectile Count	투사체 수
+stat.SpreadAngle	Spread Angle	확산 각도
+stat.ProjectileSpacing	Projectile Spacing	투사체 간격
+stat.BurstShotCount	Burst Shot Count	점사 횟수
+stat.LaserWidth	Laser Width	레이저 폭
+pattern.SinglePattern	Single	단일
+pattern.ReverseLShapePattern	Reverse L Shape	역 L자
+pattern.LShapePattern	L Shape	L자
+pattern.DiagonalCrossPattern	Diagonal Cross	대각선 십자
+pattern.CrossPattern	Cross	십자
+pattern.choose	Select a position for {0}	{0} 강화 위치를 선택하세요
+pattern.confirm	Confirm Position	강화 위치 확정
+reward.goldAmount	Gold +{0}	골드 +{0}
+reward.regen	Regenerate {0} every {1:0.##}s	{1:0.##}초마다 {0} 회복
+reward.flatHp	{0:0.##} HP	체력 {0:0.##}
+reward.percentHp	{0:0.##}% Max HP	최대 체력의 {0:0.##}%
+reward.name.GoldData	Gold	골드
+reward.name.GoldData_Silver	Gold	골드
+reward.name.GoldData_Gold	Gold	골드
+reward.name.AttackDamageFlatReward_Bronze	Attack Damage Up	공격력 증가
+reward.name.AttackDamageFlatReward_Silver	Attack Damage Up	공격력 증가
+reward.name.AttackDamagePercentReward	Attack Damage Up(%)	공격력 증가(%)
+reward.name.AttackSpeedPercentReward	Attack Speed Up	공격 속도 증가
+reward.name.CriticalChanceReward	Critical Chance Up	치명타 확률 증가
+reward.name.MaxHpFlatReward	Max HP Up	최대 체력 증가
+reward.name.MaxHpPercentReward	Max HP Up	최대 체력 증가
+reward.name.CoreSlotDamageSingleReward	Reinforced Core	강화된 코어
+reward.name.CoreSlotDamageGoldCrossReward	Golden Cross Power	황금 십자의 힘
+reward.name.CoreSlotDamageLShapeReward	L-Shaped Power	L자의 힘
+reward.name.CoreSlotSpeedSingleReward	Speed Core	가속 코어
+reward.name.CoreSlotSpeedCrossReward	Accelerated Cross	가속 십자
+reward.name.CoreSlotSpeedReverseLReward	Rapid Corner	가속 모서리
+reward.name.CoreSlotRegenerationDiagonalReward	Regeneration Matrix	재생 매트릭스
+reward.name.BasicTowerReward	Basic Tower Reward	기본 타워 보상
+reward.name.BasicTowerUpgradeLv1	Basic Tower Lv.1	기본 타워 Lv.1
+reward.name.BasicTowerUpgradeLv2	Basic Tower Lv.2	기본 타워 Lv.2
+reward.name.BasicTowerUpgradeLv3	Basic Tower Lv.3	기본 타워 Lv.3
+reward.name.RapidTowerReward	Rapid Tower	속사 타워
+reward.name.RapidTowerUpgradeLv1	Rapid Tower Lv.1	속사 타워 Lv.1
+reward.name.RapidTowerUpgradeLv2	Rapid Tower Lv.2	속사 타워 Lv.2
+reward.name.RapidTowerUpgradeLv3	Rapid Tower Lv.3	속사 타워 Lv.3
+reward.name.BurstTowerReward	Burst Tower	점사 타워
+reward.name.BurstTowerUpgradeLv1	Burst Tower Lv.1	점사 타워 Lv.1
+reward.name.BurstTowerUpgradeLv2	Burst Tower Lv.2	점사 타워 Lv.2
+reward.name.BurstTowerUpgradeLv3	Burst Tower Lv.3	점사 타워 Lv.3
+reward.name.BombTowerReward	Bomb Tower Reward	폭탄 타워 보상
+reward.name.BombTowerUpgradeLv1	Bomb Tower Lv.1	폭탄 타워 Lv.1
+reward.name.BombTowerUpgradeLv2	Bomb Tower Lv.2	폭탄 타워 Lv.2
+reward.name.BombTowerUpgradeLv3	Bomb Tower Lv.3	폭탄 타워 Lv.3
+reward.name.LaserTowerReward	Laser Tower Reward	레이저 타워 보상
+reward.name.LaserTowerUpgradeLv1	Laser Tower Lv.1	레이저 타워 Lv.1
+reward.name.LaserTowerUpgradeLv2	Laser Tower Lv.2	레이저 타워 Lv.2
+reward.name.LaserTowerUpgradeLv3	Laser Tower Lv.3	레이저 타워 Lv.3
+reward.name.AreaTowerReward	Area Tower	광역 타워
+reward.name.AreaTowerUpgradeLv1	Area Tower Lv.1	광역 타워 Lv.1
+reward.name.AreaTowerUpgradeLv2	Area Tower Lv.2	광역 타워 Lv.2
+reward.name.AreaTowerUpgradeLv3	Area Tower Lv.3	광역 타워 Lv.3
+reward.description.BasicTowerReward	Add "One" Basic Tower	기본 타워 1기를 추가합니다.
+reward.description.RapidTowerReward	Place a new Rapid Tower.	속사 타워 1기를 추가합니다.
+reward.description.BurstTowerReward	Place a new Burst Tower.	점사 타워 1기를 추가합니다.
+reward.description.BombTowerReward	Add "One" Bomb Tower	폭탄 타워 1기를 추가합니다.
+reward.description.LaserTowerReward	Add "One" Laser Tower	레이저 타워 1기를 추가합니다.
+reward.description.AreaTowerReward	Place a new Area Tower.	광역 타워 1기를 추가합니다.

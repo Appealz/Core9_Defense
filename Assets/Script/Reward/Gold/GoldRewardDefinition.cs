@@ -14,6 +14,6 @@ public sealed class GoldRewardDefinition : RewardDefinition
 
     public override string GetDescription(string fallbackDescription)
     {
-        return $"Gold +{Mathf.Max(0, _amount)}";
+        return GameLocalization.Text("reward.goldAmount", Mathf.Max(0, _amount));
     }
 }

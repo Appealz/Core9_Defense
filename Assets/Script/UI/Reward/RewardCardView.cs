@@ -30,11 +30,11 @@ public class RewardCardView : MonoBehaviour
         _rewardData = rewardData;
 
         _icon.sprite = rewardData.Icon;
-        _rewardName.text = rewardData.RewardName;
+        _rewardName.text = GameLocalization.Content("reward.name." + rewardData.RewardId, rewardData.RewardName);
         _description.text = rewardData.Description;
 
         if (_rarity != null)
-            _rarity.text = rewardData.Rarity.ToString();
+            _rarity.text = GameLocalization.Content("rarity." + rewardData.Rarity, rewardData.Rarity.ToString());
 
         if (_rarityBackground != null && _rarityColors != null)
             _rarityBackground.color = _rarityColors.GetColor(rewardData.Rarity);

@@ -62,13 +62,13 @@ public sealed class TowerTypeUpgradeLevelData
     public string GetDescription(TowerType towerType)
     {
         StringBuilder builder = new StringBuilder();
-        builder.Append(towerType).Append(" Lv.").Append(_level).Append(": ");
+        builder.Append(GameLocalization.Tower(towerType)).Append(' ').Append(GameLocalization.Text("upgrade.level", _level)).Append(": ");
 
         for (int i = 0; i < _statUpgrades.Count; i++)
-            AppendValue(builder, _statUpgrades[i].StatType.ToString(), _statUpgrades[i].ModifierType, _statUpgrades[i].Value);
+            AppendValue(builder, GameLocalization.Stat(_statUpgrades[i].StatType, _statUpgrades[i].StatType.ToString()), _statUpgrades[i].ModifierType, _statUpgrades[i].Value);
 
         for (int i = 0; i < _uniqueUpgrades.Count; i++)
-            AppendValue(builder, _uniqueUpgrades[i].StatType.ToString(), _uniqueUpgrades[i].ModifierType, _uniqueUpgrades[i].Value);
+            AppendValue(builder, GameLocalization.UniqueStat(_uniqueUpgrades[i].StatType), _uniqueUpgrades[i].ModifierType, _uniqueUpgrades[i].Value);
 
         return builder.ToString().TrimEnd(' ', ',');
     }

@@ -377,6 +377,7 @@ GameObject:
   - component: {fileID: 6850552506546930111}
   - component: {fileID: 6850552506546930112}
   - component: {fileID: 6850552506546930113}
+  - component: {fileID: 8021169908131101761}
   m_Layer: 0
   m_Name: TapLabel
   m_TagString: Untagged
@@ -503,3 +504,16 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8021169908131101761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6850552506546930110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d82f70281d2e443af3575fa9aa7699, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedLabel
+  _key: label.tap

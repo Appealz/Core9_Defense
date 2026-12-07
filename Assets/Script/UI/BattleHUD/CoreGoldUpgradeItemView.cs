@@ -27,6 +27,7 @@ public sealed class CoreGoldUpgradeItemView : MonoBehaviour
     private Action<CoreGoldUpgradeData> _purchaseRequested;
     private Action _genericPurchaseRequested;
     private string _displayName;
+    private TowerStatType _statType;
     private Vector3 _baseScale;
     private Color _baseColor;
     private float _successAnimationElapsed;
@@ -38,6 +39,22 @@ public sealed class CoreGoldUpgradeItemView : MonoBehaviour
     private void Awake()
     {
         EnsureAnimationBase();
+        if (GameLocalization.Language == GameLocalization.Korean)
+        {
+            FitKoreanLabel(_nameText);
+            FitKoreanLabel(_totalBonusText);
+            FitKoreanLabel(_costText);
+        }
+    }
+
+    private static void FitKoreanLabel(TMP_Text label)
+    {
+        if (label == null)
+            return;
+
+        label.fontSizeMax = label.fontSize;
+        label.fontSizeMin = label.fontSize * 0.65f;
+        label.enableAutoSizing = true;
     }
 
     public void Initialize(
@@ -47,17 +64,19 @@ public sealed class CoreGoldUpgradeItemView : MonoBehaviour
         EnsureAnimationBase();
         _data = data;
         _displayName = data != null ? data.DisplayName : string.Empty;
+        _statType = data != null ? data.StatType : default;
         _purchaseRequested = purchaseRequested;
         _genericPurchaseRequested = null;
         _cardButton.onClick.RemoveListener(HandlePurchaseClicked);
         _cardButton.onClick.AddListener(HandlePurchaseClicked);
     }
 
-    public void Initialize(string displayName, Action purchaseRequested)
+    public void Initialize(TowerGoldUpgradeData data, Action purchaseRequested)
     {
         EnsureAnimationBase();
         _data = null;
-        _displayName = displayName ?? string.Empty;
+        _displayName = data != null ? data.DisplayName : string.Empty;
+        _statType = data != null ? data.StatType : default;
         _purchaseRequested = null;
         _genericPurchaseRequested = purchaseRequested;
         _cardButton.onClick.RemoveListener(HandlePurchaseClicked);
@@ -71,10 +90,10 @@ public sealed class CoreGoldUpgradeItemView : MonoBehaviour
         bool isMaxLevel,
         bool canPurchase)
     {
-        _nameText.text = _displayName;
-        _levelText.text = $"Lv. {level:N0}";
-        _totalBonusText.text = $"Total {totalBonus}";
-        _costText.text = isMaxLevel ? "MAX LEVEL" : $"Cost {nextCost:N0}";
+        _nameText.text = string.IsNullOrEmpty(_displayName) ? _displayName : GameLocalization.Stat(_statType, _displayName);
+        _levelText.text = GameLocalization.Text("gold.level", level);
+        _totalBonusText.text = GameLocalization.Text("gold.total", totalBonus);
+        _costText.text = isMaxLevel ? GameLocalization.Text("upgrade.maxLevel") : GameLocalization.Text("gold.cost", nextCost);
         _baseColor = isMaxLevel
             ? MaxLevelColor
             : canPurchase ? PurchasableColor : UnavailableColor;

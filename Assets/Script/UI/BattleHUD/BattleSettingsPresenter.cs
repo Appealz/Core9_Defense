@@ -89,18 +89,18 @@ public sealed class BattleSettingsPresenter : IDisposable
     {
         ShowExitConfirmation(
             PendingExitAction.ReturnToLobby,
-            "RETURN TO LOBBY?",
-            "Are you sure you want to return to the lobby?",
-            "RETURN");
+            GameLocalization.Text("battle.returnTitle"),
+            GameLocalization.Text("battle.returnHint"),
+            GameLocalization.Text("battle.return"));
     }
 
     private void Restart()
     {
         ShowExitConfirmation(
             PendingExitAction.Restart,
-            "RESTART GAME?",
-            "Are you sure you want to restart the game?",
-            "RESTART");
+            GameLocalization.Text("battle.restartTitle"),
+            GameLocalization.Text("battle.restartHint"),
+            GameLocalization.Text("battle.restart"));
     }
 
     private void ShowExitConfirmation(

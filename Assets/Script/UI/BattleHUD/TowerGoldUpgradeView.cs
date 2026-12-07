@@ -55,14 +55,14 @@ public sealed class TowerGoldUpgradeView : MonoBehaviour
                 continue;
             }
 
-            itemView.Initialize(data.DisplayName, () => _purchaseRequested?.Invoke(data));
+            itemView.Initialize(data, () => _purchaseRequested?.Invoke(data));
             _items.Add(new ItemEntry { Data = data, View = itemView });
         }
     }
 
     public void ShowTower(string towerName)
     {
-        _towerNameText.text = string.IsNullOrWhiteSpace(towerName) ? "Tower" : towerName;
+        _towerNameText.text = string.IsNullOrWhiteSpace(towerName) ? GameLocalization.Text("gold.tower") : towerName;
         SetVisible(true);
     }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 73bb30e3c3300574f8263b08c1c35b42
   m_currentHash:
     serializedVersion: 2
-    Hash: 9f0fd2ef88ec7e6d5f80a5b2ac3dec62
+    Hash: 0637a4f8c206628a71aad09a3ce07e69
   m_ExtractTypeTreeData: 0
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
@@ -59,10 +59,14 @@ MonoBehaviour:
   m_ContentStateBuildPathProfileVariableName: 
   m_CustomContentStateBuildPath: 
   m_ContentStateBuildPath: 
-  m_BuildAddressablesWithPlayerBuild: 0
+  m_BuildAddressablesWithPlayerBuild: 1
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
+  - {fileID: 11400000, guid: b9f10d3bdde7e8a43ba63385fda85495, type: 2}
+  - {fileID: 11400000, guid: 24b7dbcf9d47a2d4abc92b40fcc166cf, type: 2}
   - {fileID: 11400000, guid: bb9fd8a78010c294f98ac7fd05b3d97b, type: 2}
+  - {fileID: 11400000, guid: 5915e34f2b7105f4f86bee2f38b3a013, type: 2}
+  - {fileID: 11400000, guid: 3e7a9c6c3f9cd944cae33eded798a201, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
@@ -102,6 +106,9 @@ MonoBehaviour:
   m_LabelTable:
     m_LabelNames:
     - default
+    - Locale
+    - Locale-en
+    - Locale-ko
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 8550091117875814b95e73ddd884f320, type: 2}

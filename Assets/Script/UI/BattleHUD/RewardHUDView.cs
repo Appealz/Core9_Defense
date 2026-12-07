@@ -7,6 +7,6 @@ public sealed class RewardHUDView : MonoBehaviour
 
     public void SetRewardCount(int amount)
     {
-        _rewardAmountText.text = $"Reward {amount}";
+        _rewardAmountText.text = GameLocalization.Text("hud.reward", amount);
     }
 }

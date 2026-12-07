@@ -9,6 +9,6 @@ public sealed class ScoreHUDView : MonoBehaviour
 
     public void SetScore(int score)
     {
-        _scoreText.text = $"Score {Mathf.Max(0, score):N0}";
+        _scoreText.text = GameLocalization.Text("hud.score", Mathf.Max(0, score));
     }
 }

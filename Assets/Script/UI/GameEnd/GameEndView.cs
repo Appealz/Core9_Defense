@@ -47,11 +47,11 @@ public sealed class GameEndView : MonoBehaviour
         _gameOverPanel.SetActive(true);
         _resultPanel.SetActive(false);
         _gameOverStatsText.text =
-            $"Score  {snapshot.Score:N0}     Wave  {snapshot.ReachedWave}     Currency  {snapshot.BaseCurrencyReward:N0}";
+            GameLocalization.Text("result.stats", snapshot.Score, snapshot.ReachedWave, snapshot.BaseCurrencyReward);
         _continueButton.interactable = canContinue;
         _continueButtonText.text = canContinue
-            ? "▶  Watch Ad to Continue"
-            : "Continue Already Used";
+            ? GameLocalization.Text("result.continue")
+            : GameLocalization.Text("result.continueUsed");
         _finishButton.interactable = true;
     }
 
@@ -60,15 +60,15 @@ public sealed class GameEndView : MonoBehaviour
         _root.SetActive(true);
         _gameOverPanel.SetActive(false);
         _resultPanel.SetActive(true);
-        _resultSummaryText.text = $"Score {snapshot.Score:N0}  ·  Wave {snapshot.ReachedWave}";
+        _resultSummaryText.text = GameLocalization.Text("result.summary", snapshot.Score, snapshot.ReachedWave);
         _rewardAmountText.text = totalReward.ToString("N0");
         _totalRewardText.text = canDoubleReward
-            ? $"Watch Ad to Get {(long)snapshot.BaseCurrencyReward * 2:N0}"
-            : $"Total Earned: {totalReward:N0}";
+            ? GameLocalization.Text("result.watchToGet", (long)snapshot.BaseCurrencyReward * 2)
+            : GameLocalization.Text("result.total", totalReward);
         _doubleRewardButton.interactable = canDoubleReward;
         _doubleRewardButtonText.text = canDoubleReward
-            ? "▶  Watch Ad for 2x Rewards"
-            : "2x Rewards Claimed";
+            ? GameLocalization.Text("result.double")
+            : GameLocalization.Text("result.doubleUsed");
         _restartButton.interactable = true;
         _mainMenuButton.interactable = true;
     }
@@ -119,8 +119,8 @@ public sealed class GameEndView : MonoBehaviour
 
     private void BuildGameOverPanel(Transform parent)
     {
-        CreateText("Title", parent, "GAME OVER", 68f, TitleColor, 92f, FontStyles.Bold);
-        CreateText("Subtitle", parent, "All Towers Destroyed", 30f, MutedTextColor, 58f);
+        CreateText("Title", parent, GameLocalization.Text("result.gameOver"), 68f, TitleColor, 92f, FontStyles.Bold);
+        CreateText("Subtitle", parent, GameLocalization.Text("result.destroyed"), 30f, MutedTextColor, 58f);
         AddSpacer(parent, 16f);
         _gameOverStatsText = CreateText(
             "Stats",
@@ -134,14 +134,14 @@ public sealed class GameEndView : MonoBehaviour
         _continueButton = CreateButton(
             "ContinueButton",
             parent,
-            "▶  Watch Ad to Continue",
+            GameLocalization.Text("result.continue"),
             false,
             out _continueButtonText);
         _continueButton.onClick.AddListener(() => ContinueClicked?.Invoke());
         _finishButton = CreateButton(
             "FinishButton",
             parent,
-            "End Run & Claim Rewards",
+            GameLocalization.Text("result.finish"),
             true,
             out _);
         _finishButton.onClick.AddListener(() => FinishClicked?.Invoke());
@@ -149,7 +149,7 @@ public sealed class GameEndView : MonoBehaviour
 
     private void BuildResultPanel(Transform parent)
     {
-        CreateText("Title", parent, "GAME RESULT", 64f, TitleColor, 88f, FontStyles.Bold);
+        CreateText("Title", parent, GameLocalization.Text("result.title"), 64f, TitleColor, 88f, FontStyles.Bold);
         _resultSummaryText = CreateText(
             "Summary",
             parent,
@@ -175,7 +175,7 @@ public sealed class GameEndView : MonoBehaviour
         rewardBlockGroup.childForceExpandHeight = false;
         rewardBlockGroup.childForceExpandWidth = true;
 
-        CreateText("RewardLabel", rewardBlock.transform, "Currency Earned", 26f, MutedTextColor, 40f);
+        CreateText("RewardLabel", rewardBlock.transform, GameLocalization.Text("result.currency"), 26f, MutedTextColor, 40f);
         _rewardAmountText = CreateText(
             "RewardAmount",
             rewardBlock.transform,
@@ -195,7 +195,7 @@ public sealed class GameEndView : MonoBehaviour
         _doubleRewardButton = CreateButton(
             "DoubleRewardButton",
             parent,
-            "▶  Watch Ad for 2x Rewards",
+            GameLocalization.Text("result.double"),
             false,
             out _doubleRewardButtonText);
         _doubleRewardButton.onClick.AddListener(() => DoubleRewardClicked?.Invoke());
@@ -211,12 +211,12 @@ public sealed class GameEndView : MonoBehaviour
         rowGroup.childForceExpandHeight = true;
         rowGroup.childForceExpandWidth = true;
 
-        _restartButton = CreateButton("RestartButton", row.transform, "Retry", true, out _);
+        _restartButton = CreateButton("RestartButton", row.transform, GameLocalization.Text("result.retry"), true, out _);
         _restartButton.onClick.AddListener(() => RestartClicked?.Invoke());
         _mainMenuButton = CreateButton(
             "MainMenuButton",
             row.transform,
-            "Main Menu",
+            GameLocalization.Text("result.menu"),
             false,
             out TMP_Text mainMenuButtonText);
         _mainMenuButton.GetComponent<Image>().color = SecondaryColor;

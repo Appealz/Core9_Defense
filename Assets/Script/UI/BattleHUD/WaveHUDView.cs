@@ -11,7 +11,7 @@ public class WaveHUDView : MonoBehaviour
 
     public void SetWaveNumber(int waveNumber)
     {
-        _waveNumberText.text = $"WAVE {waveNumber}";
+        _waveNumberText.text = GameLocalization.Text("hud.wave", waveNumber);
     }
 
     public void SetLevel(int level)

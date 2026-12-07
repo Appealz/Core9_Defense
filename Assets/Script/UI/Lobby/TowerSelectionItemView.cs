@@ -45,8 +45,7 @@ public sealed class TowerSelectionItemView : MonoBehaviour
             _towerImage.enabled = towerPart != null && towerPart.Sprite != null;
         }
 
-        if (_nameText != null)
-            _nameText.text = towerPart != null ? towerPart.TowerName : string.Empty;
+        RefreshName();
     }
 
     public void Initialize()
@@ -65,5 +64,21 @@ public sealed class TowerSelectionItemView : MonoBehaviour
     {
         _background.color = selected ? SelectedBackground : IdleBackground;
         _nameText.color = selected ? SelectedText : Color.white;
+    }
+
+    private void OnEnable()
+    {
+        GameLocalization.Changed += RefreshName;
+        RefreshName();
+    }
+
+    private void OnDisable() => GameLocalization.Changed -= RefreshName;
+
+    private void RefreshName()
+    {
+        if (_nameText != null)
+            _nameText.text = _towerPart != null
+                ? GameLocalization.Tower(_towerPart.TowerType, _towerPart.TowerName)
+                : string.Empty;
     }
 }

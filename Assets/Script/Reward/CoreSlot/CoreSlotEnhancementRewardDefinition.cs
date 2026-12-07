@@ -31,7 +31,7 @@ public sealed class CoreSlotEnhancementRewardDefinition : RewardDefinition
         if (_pattern == null || _effects.Count == 0)
             return fallbackDescription;
 
-        StringBuilder builder = new StringBuilder(_pattern.PatternName);
+        StringBuilder builder = new StringBuilder(GameLocalization.Pattern(_pattern));
         builder.Append(": ");
 
         for (int i = 0; i < _effects.Count; i++)
