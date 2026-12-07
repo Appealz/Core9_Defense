@@ -272,6 +272,66 @@ public class Projectile : MonoBehaviour
         _impact.Impact(position, target, _damage);
     }
 
+    public WaveCheckpointProjectile CaptureCheckpoint()
+    {
+        if (_hasImpacted || _remainingLifetime <= 0f)
+            return null;
+
+        WaveCheckpointImpact kind;
+        float radius = 0f;
+        switch (_impact)
+        {
+            case DirectHitImpact:
+                kind = WaveCheckpointImpact.Direct;
+                break;
+            case ExplosionImpact explosion:
+                kind = WaveCheckpointImpact.Explosion;
+                radius = explosion.Radius;
+                break;
+            case CoreHitImpact:
+                kind = WaveCheckpointImpact.Core;
+                break;
+            default:
+                return null;
+        }
+
+        return new WaveCheckpointProjectile
+        {
+            Position = new WaveCheckpointPoint(transform.position),
+            DirectionOrTarget = new WaveCheckpointPoint(_isHoming ? _lastTargetPosition : _fixedDirection),
+            Damage = _damage, Speed = _speed, Distance = _remainingDistance, Lifetime = _remainingLifetime,
+            CollisionRadius = _collisionRadius, ExplosionRadius = radius, Homing = _isHoming, Impact = kind
+        };
+    }
+
+    public void RestoreCheckpoint(WaveCheckpointProjectile saved, CoreBoundary boundary, IImpactEffect explosion)
+    {
+        IProjectileImpact impact = saved.Impact switch
+        {
+            WaveCheckpointImpact.Direct => new DirectHitImpact(),
+            WaveCheckpointImpact.Explosion => new ExplosionImpact(saved.ExplosionRadius, explosion),
+            WaveCheckpointImpact.Core => new CoreHitImpact(boundary),
+            _ => throw new System.InvalidOperationException("Unknown checkpoint projectile impact.")
+        };
+
+        var collision = saved.Impact == WaveCheckpointImpact.Core
+            ? ProjectileCollisionTarget.CoreBoundary : ProjectileCollisionTarget.Enemy;
+        if (!saved.Homing)
+        {
+            InitializeFixed(saved.Position.ToVector(), saved.DirectionOrTarget.ToVector(), saved.Distance,
+                saved.Lifetime, saved.Damage, saved.Speed, impact, collision, boundary, saved.CollisionRadius);
+            _remainingLifetime = saved.Lifetime;
+            return;
+        }
+
+        InitializeCommon(saved.Position.ToVector(), saved.Damage, saved.Speed, impact, null);
+        _lastTargetPosition = saved.DirectionOrTarget.ToVector();
+        _remainingLifetime = saved.Lifetime;
+        _collisionRadius = saved.CollisionRadius;
+        _isHoming = true;
+        _collisionTarget = collision;
+    }
+
     public void Reset()
     {
         _target = null;

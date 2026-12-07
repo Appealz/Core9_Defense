@@ -3,23 +3,21 @@ using System;
 public sealed class LobbyPresenter : IDisposable
 {
     private readonly LobbyView _view;
-    private readonly SceneTransition _sceneTransition;
     private readonly CombatPowerService _combatPower;
     private readonly PersistentUpgradeService _upgrades;
     private readonly HighestWaveProgress _waveProgress;
 
     public event Action UpgradeRequested;
     public event Action OptionsRequested;
+    public event Action PlayRequested;
 
     public LobbyPresenter(
         LobbyView view,
-        SceneTransition sceneTransition,
         CombatPowerService combatPower,
         PersistentUpgradeService upgrades,
         HighestWaveProgress waveProgress)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
-        _sceneTransition = sceneTransition ?? throw new ArgumentNullException(nameof(sceneTransition));
         _combatPower = combatPower ?? throw new ArgumentNullException(nameof(combatPower));
         _upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
         _waveProgress = waveProgress ?? throw new ArgumentNullException(nameof(waveProgress));
@@ -44,10 +42,7 @@ public sealed class LobbyPresenter : IDisposable
         _view.RenderProgress(combatPower, _waveProgress.HighestReachedWave);
     }
 
-    private void HandlePlayClicked()
-    {
-        _sceneTransition.TryLoadScene(GameEndFlowManager.BattleSceneName);
-    }
+    private void HandlePlayClicked() => PlayRequested?.Invoke();
 
     private void HandleUpgradeClicked() => UpgradeRequested?.Invoke();
     private void HandleOptionsClicked() => OptionsRequested?.Invoke();

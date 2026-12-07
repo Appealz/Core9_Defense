@@ -36,6 +36,12 @@ public sealed class GoldManager
         return true;
     }
 
+    public void RestoreBalance(int gold)
+    {
+        CurrentGold = gold;
+        GoldChanged?.Invoke(CurrentGold);
+    }
+
     public void ResetGold()
     {
         CurrentGold = 0;

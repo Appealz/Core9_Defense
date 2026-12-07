@@ -10,6 +10,8 @@ public sealed class ExplosionImpact : IProjectileImpact
     private readonly List<Collider2D> _results = new(32);
     private readonly HashSet<Enemy> _damagedEnemies = new();
 
+    public float Radius => _radius;
+
     public ExplosionImpact(float radius, IImpactEffect effect)
     {
         if (radius <= 0f)

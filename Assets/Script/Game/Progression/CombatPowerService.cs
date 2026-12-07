@@ -48,7 +48,14 @@ public sealed class CombatPowerService
 
     public bool TryGetAccountCombatPower(out int displayValue)
     {
-        displayValue = 0;
+        bool success = TryGetRawAccountCombatPower(out double rawValue);
+        displayValue = success ? CombatPowerCalculator.RoundForDisplay(rawValue) : 0;
+        return success;
+    }
+
+    public bool TryGetRawAccountCombatPower(out double rawValue)
+    {
+        rawValue = 0d;
         var coreModifiers = new TowerStatModifiers();
         if (!TryLoadCoreModifiers(coreModifiers))
             return false;
@@ -69,7 +76,7 @@ public sealed class CombatPowerService
         if (countedTypes.Count == 0)
             return false;
 
-        displayValue = CombatPowerCalculator.RoundForDisplay(total / countedTypes.Count);
+        rawValue = total / countedTypes.Count;
         return true;
     }
 

@@ -14,6 +14,9 @@ public class TowerManager : ICoreGoldUpgradeApplier, ITowerGoldUpgradeApplier, I
     private readonly CoreLayout _coreLayout;
     private readonly TowerStatModifiers _globalStatModifiers;
     private readonly TowerStatModifiers _coreGoldStatModifiers;
+    private readonly TowerStatModifiers _globalRewardModifiers = new();
+    public TowerStatModifiers GlobalRewardModifiers => _globalRewardModifiers;
+    public bool HasPendingPlacement => _reservedPlacementSlots.Count > 0;
     private readonly TowerTypeUpgradeState _typeUpgradeState;
     private readonly List<Tower> _activeTowers = new();
     private readonly HashSet<int> _reservedPlacementSlots = new();
@@ -42,7 +45,7 @@ public class TowerManager : ICoreGoldUpgradeApplier, ITowerGoldUpgradeApplier, I
         _coreLayout.LayoutChanged += HandleCoreLayoutChanged;
     }
 
-    public async UniTask<bool> TryPlaceTowerAsync(int slotNumber, TowerPartData partData)
+    public async UniTask<bool> TryPlaceTowerAsync(int slotNumber, TowerPartData partData, bool suspendForCheckpoint = false)
     {
         if (!TryReservePlacement(slotNumber))
             return false;
@@ -61,6 +64,7 @@ public class TowerManager : ICoreGoldUpgradeApplier, ITowerGoldUpgradeApplier, I
                 return false;
             }
 
+            tower.CheckpointCombatSuspended = suspendForCheckpoint;
             tower.transform.position = _coreLayout.GetSlotPosition(slotNumber);
             Tower placedTower = tower;
             tower.Health.Died += () => HandleTowerDied(placedTower);
@@ -128,6 +132,7 @@ public class TowerManager : ICoreGoldUpgradeApplier, ITowerGoldUpgradeApplier, I
         if (!_globalStatModifiers.TryAdd(statType, modifierType, value))
             return false;
 
+        _globalRewardModifiers.TryAdd(statType, modifierType, value);
         RefreshAllTowers();
 
         return true;
@@ -285,6 +290,30 @@ public class TowerManager : ICoreGoldUpgradeApplier, ITowerGoldUpgradeApplier, I
         _lastDestroyedTower = null;
         return true;
     }
+
+    public WaveCheckpointTower CaptureLastDestroyedTower()
+    {
+        if (_lastDestroyedTower == null)
+            return null;
+
+        return new WaveCheckpointTower
+        {
+            Id = _lastDestroyedTower.PartData.TowerType.ToString(),
+            Slot = _lastDestroyedTower.SlotNumber,
+            HpRatio = 0,
+            GoldLevels = Array.Empty<WaveCheckpointLevel>(),
+            GoldModifiers = WaveCheckpointCatalog.CaptureModifiers(_lastDestroyedTower.IndividualGoldModifiers),
+            SlotTimers = Array.Empty<float>()
+        };
+    }
+
+    public void RestoreLastDestroyedTower(WaveCheckpointTower saved, TowerPartData partData,
+        TowerStatModifiers goldModifiers)
+    {
+        _lastDestroyedTower = new DestroyedTowerSnapshot(saved.Slot, partData, goldModifiers);
+    }
+
+    public void RefreshRestoredTower(int slot) => RefreshTowerForSlot(slot, false);
 
     private void HandleSlotEffectsChanged(int slotNumber)
     {

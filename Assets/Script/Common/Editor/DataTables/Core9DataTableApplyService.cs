@@ -669,7 +669,11 @@ namespace Core9.DataTables.Editor
                 ["MinimumSpawnInterval"] = "_spawnSchedule._minimumSpawnInterval",
                 ["MaximumConsecutiveSameType"] = "_spawnSchedule._maximumConsecutiveSameType",
                 ["UseFixedRandomSeed"] = "_useFixedRandomSeed",
-                ["RandomSeed"] = "_randomSeed"
+                ["RandomSeed"] = "_randomSeed",
+                ["FirstCheckpoint"] = "_checkpoints._firstCheckpoint",
+                ["CheckpointInterval"] = "_checkpoints._interval",
+                ["CheckpointRequiredLead"] = "_checkpoints._requiredLead",
+                ["CheckpointAdditionalCpRate"] = "_checkpoints._additionalCpRate"
             };
 
             foreach (DataTableRow row in sheet.Rows)

@@ -1,5 +1,7 @@
 
+using System;
 using Cysharp.Threading.Tasks;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 
 public sealed class GameBootstrapper : SceneBootstrapper
@@ -43,6 +45,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
     private TowerManager _towerManager;
     private GameManager _gameManager;
     private HighestWaveProgress _highestWaveProgress;
+    private Action<int> _recordWave;
+    private WaveCheckpointBattle _checkpointBattle;
     private GameEndPresenter _gameEndPresenter;
     private GameEndFlowManager _gameEndFlowManager;
     private GameTimePauseService _gameTimePauseService;
@@ -60,6 +64,7 @@ public sealed class GameBootstrapper : SceneBootstrapper
     protected override async UniTask ComposeAsync()
     {
         Time.timeScale = 1f;
+        int startWave = SceneTransition.Instance?.ConsumeBattleStartWave() ?? 1;
 
         if (_gameStartData == null)
         {
@@ -303,6 +308,27 @@ public sealed class GameBootstrapper : SceneBootstrapper
 
         var waveManager = new WaveManager(spawnManager, enemyManager);
         var preparationAutoSkipSetting = new PreparationAutoSkipSetting();
+        _highestWaveProgress = new HighestWaveProgress(new PlayerPrefsHighestWaveStore());
+        WaveCheckpointRules rules = balanceCatalog.WaveGeneration.Checkpoints;
+        var checkpointCatalog = new WaveCheckpointCatalog(_gameStartData);
+        var checkpointStore = WaveCheckpointFileStore.ForAccount();
+        var combatPower = new CombatPowerService(towerCatalog, persistentUpgradeService);
+        double CurrentCp() => combatPower.TryGetRawAccountCombatPower(out double value) ? value : 0d;
+        var selection = new WaveCheckpointSelection(rules, _highestWaveProgress, checkpointStore, checkpointCatalog, CurrentCp);
+        WaveCheckpointSnapshot snapshot = null;
+        if (startWave > 1 && !selection.TryGetSnapshot(startWave, out snapshot))
+        {
+            await ReturnFromInvalidCheckpointAsync(startWave);
+            return;
+        }
+
+        var runState = new GameEndRunState();
+        _checkpointBattle = new WaveCheckpointBattle(checkpointCatalog, coreManager, coreBoundary,
+            towerManager, towerTypeUpgradeState, coreGoldUpgradeManager, _towerGoldUpgradeManager,
+            coreGoldStatModifiers, _goldManager, playerProgression, rewardSelectionManager, enemyManager,
+            projectileManager, laserManager, explosionEffectManager, runState);
+        var journal = new WaveCheckpointJournal(rules, checkpointStore, checkpointCatalog, CurrentCp);
+        towerManager.SetCurrentWaveNumber(startWave);
         _gameManager = new GameManager(
             gameStateManager,
             waveManager,
@@ -311,10 +337,23 @@ public sealed class GameBootstrapper : SceneBootstrapper
             balanceCatalog.WaveGeneration,
             playerProgression,
             towerManager,
-            preparationAutoSkipSetting);
+            preparationAutoSkipSetting,
+            startWave);
         GameManager gameManager = _gameManager;
-        _highestWaveProgress = new HighestWaveProgress(new PlayerPrefsHighestWaveStore());
-        gameManager.WaveNumberChanged += _highestWaveProgress.RecordReachedWave;
+        _recordWave = wave =>
+        {
+            try
+            {
+                journal.Record(wave, _highestWaveProgress.HighestReachedWave, _checkpointBattle.Capture);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Wave {wave} checkpoint was not recorded: {exception.Message}", this);
+            }
+
+            _highestWaveProgress.RecordReachedWave(wave);
+        };
+        gameManager.WaveNumberChanged += _recordWave;
 
         var gameEndRewardPolicy = new GameEndRewardPolicy(balanceCatalog.Economy);
         _runScoreCounter = new RunScoreCounter(enemyManager, gameEndRewardPolicy);
@@ -335,7 +374,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
             new MockRewardedAdService(),
             combatCleanupService,
             _gameTimePauseService,
-            balanceCatalog.Economy.EarlyExitCoinsPenaltyRate);
+            balanceCatalog.Economy.EarlyExitCoinsPenaltyRate,
+            runState);
 
         GameEndView gameEndView = GetComponent<GameEndView>();
 
@@ -362,14 +402,27 @@ public sealed class GameBootstrapper : SceneBootstrapper
             gameStateManager);
 
         towerManager.AllTowersDestroyed += gameManager.GameOver;
-        bool isPlaced = await towerManager.TryPlaceTowerAsync(
-            towerCatalog.InitialTowerSlotNumber,
-            towerCatalog.StartingTower);
-
-        if (!isPlaced)
+        if (snapshot == null)
         {
-            Debug.LogError("초기 타워 배치에 실패했습니다.", this);
-            return;
+            bool isPlaced = await towerManager.TryPlaceTowerAsync(towerCatalog.InitialTowerSlotNumber, towerCatalog.StartingTower);
+            if (!isPlaced)
+            {
+                Debug.LogError("초기 타워 배치에 실패했습니다.", this);
+                return;
+            }
+        }
+        else
+        {
+            try
+            {
+                await _checkpointBattle.RestoreAsync(snapshot);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Checkpoint restore failed: {exception.Message}", this);
+                await ReturnFromInvalidCheckpointAsync(startWave);
+                return;
+            }
         }
 
         _rewardSelectionPresenter = new RewardSelectionPresenter(_rewardSelectionView, gameStateManager, gameManager, rewardSelectionManager);
@@ -442,10 +495,20 @@ public sealed class GameBootstrapper : SceneBootstrapper
             await sceneTransition.FadeInAsync();
 
         await WaitForBattleStartDelayAsync();
+        if (snapshot != null)
+            _checkpointBattle.ResumeRestoredCombat();
         gameManager.StartGame();
         _gameSpeedPresenter.Synchronize();
         _preparationAutoSkipPresenter.Synchronize();
         Canvas.ForceUpdateCanvases();
+    }
+
+    private static async UniTask ReturnFromInvalidCheckpointAsync(int startWave)
+    {
+        Debug.LogWarning($"Checkpoint for Wave {startWave} is unavailable.");
+        await SceneManager.LoadSceneAsync(GameEndFlowManager.MainMenuSceneName);
+        if (SceneTransition.Instance != null)
+            await SceneTransition.Instance.FadeInAsync();
     }
 
     private UniTask WaitForBattleStartDelayAsync()
@@ -463,8 +526,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
     {
         if (_towerManager != null && _gameManager != null)
             _towerManager.AllTowersDestroyed -= _gameManager.GameOver;
-        if (_gameManager != null && _highestWaveProgress != null)
-            _gameManager.WaveNumberChanged -= _highestWaveProgress.RecordReachedWave;
+        if (_gameManager != null && _recordWave != null)
+            _gameManager.WaveNumberChanged -= _recordWave;
 
         _settingsPresenter?.Dispose();
         _gameSpeedPresenter?.Dispose();

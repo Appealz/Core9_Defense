@@ -8,6 +8,9 @@ public sealed class LaserManager : IUpdatable
     private readonly ObjectPool<Laser> _laserPool;
     private readonly CombatBoundsProvider _combatBoundsProvider;
     private readonly List<Laser> _activeLasers = new(16);
+    private int _pendingFetches;
+    public bool HasPendingCheckpointWork => _pendingFetches > 0;
+    public bool CheckpointSuspended { get; set; }
 
     public LaserManager(
         ObjectPool<Laser> laserPool,
@@ -42,7 +45,7 @@ public sealed class LaserManager : IUpdatable
         if ((end - origin).sqrMagnitude <= 0f)
             return;
 
-        Laser laser = await _laserPool.GetAsync();
+        Laser laser = await FetchAsync();
 
         laser.Initialize(
             origin,
@@ -56,8 +59,31 @@ public sealed class LaserManager : IUpdatable
         _activeLasers.Add(laser);
     }
 
+    private async UniTask<Laser> FetchAsync()
+    {
+        _pendingFetches++;
+        try { return await _laserPool.GetAsync(); }
+        finally { _pendingFetches--; }
+    }
+
+    public WaveCheckpointLaser[] CaptureCheckpoint() =>
+        _activeLasers.ConvertAll(laser => laser.CaptureCheckpoint()).ToArray();
+
+    public async UniTask RestoreCheckpointAsync(WaveCheckpointLaser[] lasers)
+    {
+        foreach (WaveCheckpointLaser saved in lasers)
+        {
+            Laser laser = await FetchAsync();
+            laser.RestoreCheckpoint(saved);
+            _activeLasers.Add(laser);
+        }
+    }
+
     public void Update(float deltaTime)
     {
+        if (CheckpointSuspended)
+            return;
+
         for (int i = _activeLasers.Count - 1; i >= 0; i--)
         {
             Laser laser = _activeLasers[i];

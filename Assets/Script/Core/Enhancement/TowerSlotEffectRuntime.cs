@@ -31,6 +31,20 @@ public sealed class TowerSlotEffectRuntime
             _effects[i].Update(deltaTime);
     }
 
+    public float[] CaptureTimers()
+    {
+        var timers = new float[_effects.Count];
+        for (int i = 0; i < timers.Length; i++)
+            timers[i] = ((HealthRegenerationRuntimeEffect)_effects[i]).RemainingTime;
+        return timers;
+    }
+
+    public void RestoreTimers(float[] timers)
+    {
+        for (int i = 0; i < timers.Length; i++)
+            ((HealthRegenerationRuntimeEffect)_effects[i]).RestoreTimer(timers[i]);
+    }
+
     public void Clear()
     {
         _effects.Clear();
@@ -49,6 +63,10 @@ public sealed class HealthRegenerationRuntimeEffect : TowerSlotRuntimeEffect
         _effect = effect;
         _remainingTime = effect.Interval;
     }
+
+    public float RemainingTime => _remainingTime;
+
+    public void RestoreTimer(float remaining) => _remainingTime = remaining;
 
     public override void Update(float deltaTime)
     {

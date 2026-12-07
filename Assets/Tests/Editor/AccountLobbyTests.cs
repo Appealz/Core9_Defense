@@ -15,8 +15,6 @@ public sealed class AccountLobbyTests
         {
             LobbyView view = scene.GetRootGameObjects()
                 .Select(root => root.GetComponentInChildren<LobbyView>(true)).First(item => item != null);
-            SceneTransition transition = scene.GetRootGameObjects()
-                .Select(root => root.GetComponentInChildren<SceneTransition>(true)).First(item => item != null);
             Assert.That(view.IsConfigured, Is.True);
             var serialized = new SerializedObject(view);
             var combatPower = (TMP_Text)serialized.FindProperty("_accountCombatPowerText").objectReferenceValue;
@@ -29,7 +27,7 @@ public sealed class AccountLobbyTests
                 towers.PersistentUpgrades, wallet, new AccountProgressionTests.MemoryUpgradeStore(), towers);
             var waveProgress = new HighestWaveProgress(new AccountProgressionTests.MemoryHighestWaveStore());
             var power = new CombatPowerService(towers, upgrades);
-            using var presenter = new LobbyPresenter(view, transition, power, upgrades, waveProgress);
+            using var presenter = new LobbyPresenter(view, power, upgrades, waveProgress);
 
             presenter.Show();
             Assert.That(rankButton.interactable, Is.False);

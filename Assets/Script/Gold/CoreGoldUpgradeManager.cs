@@ -34,6 +34,8 @@ public sealed class CoreGoldUpgradeManager
         return data != null && _levels.TryGetValue(data, out int level) ? level : 0;
     }
 
+    public void RestoreLevel(CoreGoldUpgradeData data, int level) => _levels[data] = level;
+
     public float GetTotalFlatIncrease(CoreGoldUpgradeData data)
     {
         if (data == null || !_levels.TryGetValue(data, out int level))

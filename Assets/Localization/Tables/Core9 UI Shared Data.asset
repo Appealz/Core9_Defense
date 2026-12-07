@@ -711,6 +711,50 @@ MonoBehaviour:
     m_Key: lobby.highestWave
     m_Metadata:
       m_Items: []
+  - m_Id: 1174419080581120
+    m_Key: checkpoint.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1174419143495680
+    m_Key: checkpoint.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1174419143495681
+    m_Key: checkpoint.nextLocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1174419143495682
+    m_Key: checkpoint.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526137511936
+    m_Key: checkpoint.account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563840
+    m_Key: checkpoint.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563841
+    m_Key: checkpoint.extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563842
+    m_Key: checkpoint.needRecord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563843
+    m_Key: checkpoint.needSnapshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563844
+    m_Key: checkpoint.needCp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1220526246563845
+    m_Key: checkpoint.base
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

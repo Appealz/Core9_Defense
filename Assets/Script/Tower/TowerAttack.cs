@@ -21,6 +21,24 @@ public class TowerAttack
         _lastAttackInterval = stats.AttackInterval;
     }
 
+    public void CaptureCheckpoint(WaveCheckpointTower snapshot)
+    {
+        snapshot.AttackRemaining = Mathf.Max(0f, _attackTimer) / _lastAttackInterval;
+        if (_fireMode is BurstFireMode burst)
+        {
+            snapshot.BurstShots = burst.RemainingShots;
+            snapshot.BurstTimer = burst.ShotTimer;
+        }
+    }
+
+    public void RestoreCheckpoint(WaveCheckpointTower snapshot)
+    {
+        _lastAttackInterval = _stats.AttackInterval;
+        _attackTimer = snapshot.AttackRemaining * _lastAttackInterval;
+        if (_fireMode is BurstFireMode burst)
+            burst.RestoreCheckpoint(snapshot.BurstShots, snapshot.BurstTimer);
+    }
+
     public void Update(Vector3 origin, float deltaTime)
     {
         SynchronizeAttackInterval();

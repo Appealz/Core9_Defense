@@ -17,11 +17,11 @@ public class GameManager : IUpdatable, IDisposable
     private readonly TowerManager _towerManager;
     private readonly PreparationAutoSkipSetting _preparationAutoSkipSetting;
     private readonly RewardSelectionCountdown _rewardSelectionCountdown = new();
+    private readonly WaveRunProgress _runWaves;
 
     private CancellationTokenSource _waveCancellationSource;
     private int _waveRunVersion;
 
-    private int _currentWaveNumber = 1;
     private float _rearrangementTimeRemaining;
     private bool _isRewardApplying;
     private int _rewardBatchTotal;
@@ -33,7 +33,11 @@ public class GameManager : IUpdatable, IDisposable
     public event Action<RewardData, bool> RewardSelectionCommitted;
     public event Action<int> WaveNumberChanged;
 
-    public int CurrentWaveNumber => _currentWaveNumber;
+    public int StartWave => _runWaves.StartWave;
+    public int CurrentWaveNumber => _runWaves.ReachedWave == 0 ? StartWave : _runWaves.ReachedWave;
+    public int ReachedWave => _runWaves.ReachedWave;
+    public int PlayedWaveCount => _runWaves.PlayedWaveCount;
+    public int ClearedWaveCount => _runWaves.ClearedWaveCount;
     public int RearrangementRemainingSeconds => Mathf.CeilToInt(_rearrangementTimeRemaining);
     public int RewardSelectionRemainingSeconds => _rewardSelectionCountdown.RemainingSeconds;
 
@@ -45,7 +49,8 @@ public class GameManager : IUpdatable, IDisposable
         WaveGenerationSettings waveGenerationSettings,
         PlayerProgression playerProgression,
         TowerManager towerManager,
-        PreparationAutoSkipSetting preparationAutoSkipSetting = null)
+        PreparationAutoSkipSetting preparationAutoSkipSetting = null,
+        int startWave = 1)
     {
         _gameStateManager = gameStateManager;
         _waveManager = waveManager;
@@ -57,16 +62,18 @@ public class GameManager : IUpdatable, IDisposable
         _playerProgression = playerProgression ?? throw new ArgumentNullException(nameof(playerProgression));
         _towerManager = towerManager ?? throw new ArgumentNullException(nameof(towerManager));
         _preparationAutoSkipSetting = preparationAutoSkipSetting ?? new PreparationAutoSkipSetting();
+        _runWaves = new WaveRunProgress(startWave);
         _gameStateManager.StateChanged += OnGameStateChanged;
     }
 
     public void StartGame()
     {
         CancelCurrentWave();
-        _currentWaveNumber = 1;
-        _towerManager.SetCurrentWaveNumber(_currentWaveNumber);
-        WaveNumberChanged?.Invoke(_currentWaveNumber);
-        _playerProgression.Reset();
+        _runWaves.Begin();
+        _towerManager.SetCurrentWaveNumber(CurrentWaveNumber);
+        WaveNumberChanged?.Invoke(CurrentWaveNumber);
+        if (StartWave == 1)
+            _playerProgression.Reset();
         _gameStateManager.ChangeState(GameState.Playing);
         BeginCurrentWave();
     }
@@ -82,9 +89,9 @@ public class GameManager : IUpdatable, IDisposable
     private void AdvanceToNextWave()
     {
         _rearrangementTimeRemaining = 0f;
-        _currentWaveNumber++;
-        _towerManager.SetCurrentWaveNumber(_currentWaveNumber);
-        WaveNumberChanged?.Invoke(_currentWaveNumber);
+        _runWaves.Advance();
+        _towerManager.SetCurrentWaveNumber(CurrentWaveNumber);
+        WaveNumberChanged?.Invoke(CurrentWaveNumber);
         _gameStateManager.ChangeState(GameState.Playing);
         BeginCurrentWave();
     }
@@ -214,9 +221,9 @@ public class GameManager : IUpdatable, IDisposable
         try
         {
             int seed = _waveGenerationSettings.UseFixedRandomSeed
-                ? unchecked(_waveGenerationSettings.RandomSeed + _currentWaveNumber)
-                : unchecked(Environment.TickCount * 397 ^ _currentWaveNumber ^ runVersion);
-            WavePlan wavePlan = _wavePlanGenerator.CreatePlan(_currentWaveNumber, seed);
+                ? unchecked(_waveGenerationSettings.RandomSeed + CurrentWaveNumber)
+                : unchecked(Environment.TickCount * 397 ^ CurrentWaveNumber ^ runVersion);
+            WavePlan wavePlan = _wavePlanGenerator.CreatePlan(CurrentWaveNumber, seed);
             await _waveManager.PlayWaveAsync(wavePlan, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -235,8 +242,9 @@ public class GameManager : IUpdatable, IDisposable
             _gameStateManager.CurrentState != GameState.Playing)
             return;
 
+        _runWaves.RecordClear();
         _gameStateManager.ChangeState(GameState.WaveClear);
-        Debug.Log($"Wave {_currentWaveNumber} Clear");
+        Debug.Log($"Wave {CurrentWaveNumber} Clear");
 
         if (_playerProgression.PendingRewardCount <= 0)
         {

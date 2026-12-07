@@ -143,8 +143,8 @@ public sealed class WavePlanGeneratorTests
         EnemyRuntimeModifiers wave4 = WaveDifficultyCalculator.GetRuntimeModifiers(4, _settings.Difficulty);
 
         Assert.That(wave1.HpMultiplier, Is.EqualTo(1f).Within(0.0001f));
-        Assert.That(wave2.HpMultiplier, Is.EqualTo(1.06f).Within(0.0001f));
-        Assert.That(wave3.HpMultiplier, Is.EqualTo(1.1236f).Within(0.0001f));
+        Assert.That(wave2.HpMultiplier, Is.EqualTo(1.08f).Within(0.0001f));
+        Assert.That(wave3.HpMultiplier, Is.EqualTo(1.1664f).Within(0.0001f));
         Assert.That(wave1.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));
         Assert.That(wave2.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));
         Assert.That(wave3.DamageMultiplier, Is.EqualTo(1f).Within(0.0001f));

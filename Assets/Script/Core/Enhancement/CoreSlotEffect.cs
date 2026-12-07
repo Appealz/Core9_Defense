@@ -5,6 +5,7 @@ using UnityEngine;
 public abstract class CoreSlotEffect
 {
     public string EffectId { get; }
+    public string DefinitionId { get; internal set; }
     public int MaxStackCount { get; }
     public Color SlotColor { get; }
     public int VisualPriority { get; }

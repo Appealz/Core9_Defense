@@ -19,7 +19,9 @@ public abstract class CoreSlotEffectDefinition : ScriptableObject
     public CoreSlotEffect CreateEffect()
     {
         string effectId = string.IsNullOrWhiteSpace(_effectId) ? name : _effectId;
-        return CreateEffect(effectId, Mathf.Max(1, _maxStackCount), _slotColor, _visualPriority);
+        CoreSlotEffect effect = CreateEffect(effectId, Mathf.Max(1, _maxStackCount), _slotColor, _visualPriority);
+        effect.DefinitionId = SlotEffectId;
+        return effect;
     }
 
     public abstract string GetDescription();

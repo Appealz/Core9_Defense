@@ -7,6 +7,9 @@ public class ProjectileManager : IUpdatable
 {
     private readonly ObjectPool<Projectile> _projectilePool;
     private readonly List<Projectile> _activeProjectiles = new(128);
+    private int _pendingFetches;
+    public bool HasPendingCheckpointWork => _pendingFetches > 0;
+    public bool CheckpointSuspended { get; set; }
 
     public ProjectileManager(ObjectPool<Projectile> projectilePool)
     {
@@ -29,7 +32,7 @@ public class ProjectileManager : IUpdatable
         if (lifetime <= 0f || collisionRadius < 0f || damage <= 0f || speed <= 0f || impact == null)
             return;
 
-        Projectile projectile = await _projectilePool.GetAsync();
+        Projectile projectile = await FetchAsync();
 
         projectile.Initialize(origin, target, lifetime, collisionRadius, damage, speed, impact, sprite);
         projectile.gameObject.SetActive(true);
@@ -58,7 +61,7 @@ public class ProjectileManager : IUpdatable
             return;
         }
 
-        Projectile projectile = await _projectilePool.GetAsync();
+        Projectile projectile = await FetchAsync();
 
         projectile.InitializeFixed(
             origin,
@@ -77,8 +80,33 @@ public class ProjectileManager : IUpdatable
         _activeProjectiles.Add(projectile);
     }
 
+    private async UniTask<Projectile> FetchAsync()
+    {
+        _pendingFetches++;
+        try { return await _projectilePool.GetAsync(); }
+        finally { _pendingFetches--; }
+    }
+
+    public WaveCheckpointProjectile[] CaptureCheckpoint() =>
+        _activeProjectiles.ConvertAll(projectile => projectile.CaptureCheckpoint()).ToArray();
+
+    public async UniTask RestoreCheckpointAsync(WaveCheckpointProjectile[] projectiles,
+        CoreBoundary boundary, IImpactEffect explosion)
+    {
+        foreach (WaveCheckpointProjectile saved in projectiles)
+        {
+            Projectile projectile = await FetchAsync();
+            projectile.RestoreCheckpoint(saved, boundary, explosion);
+            projectile.gameObject.SetActive(true);
+            _activeProjectiles.Add(projectile);
+        }
+    }
+
     public void Update(float deltaTime)
     {
+        if (CheckpointSuspended)
+            return;
+
         for (int i = _activeProjectiles.Count - 1; i >= 0; i--)
         {
             Projectile projectile = _activeProjectiles[i];

@@ -17,6 +17,9 @@ public sealed class WaveGenerationSettings : ScriptableObject
     [Header("Spawn Schedule")]
     [SerializeField] private WaveSpawnScheduleSettings _spawnSchedule = new();
 
+    [Header("Checkpoints")]
+    [SerializeField] private WaveCheckpointRules _checkpoints = new();
+
     [Header("Random")]
     [Tooltip("When enabled, each wave uses Random Seed + wave number and is reproducible.")]
     [SerializeField] private bool _useFixedRandomSeed;
@@ -26,6 +29,7 @@ public sealed class WaveGenerationSettings : ScriptableObject
     public IReadOnlyList<WavePatternDefinition> Patterns => _patterns;
     public WaveDifficultySettings Difficulty => _difficulty;
     public WaveSpawnScheduleSettings SpawnSchedule => _spawnSchedule;
+    public WaveCheckpointRules Checkpoints => _checkpoints;
     public bool UseFixedRandomSeed => _useFixedRandomSeed;
     public int RandomSeed => _randomSeed;
 }

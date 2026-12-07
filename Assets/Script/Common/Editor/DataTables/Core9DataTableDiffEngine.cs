@@ -703,6 +703,10 @@ namespace Core9.DataTables.Editor
                     "MaximumConsecutiveSameType" => settings.SpawnSchedule.MaximumConsecutiveSameType,
                     "UseFixedRandomSeed" => settings.UseFixedRandomSeed,
                     "RandomSeed" => settings.RandomSeed,
+                    "FirstCheckpoint" => settings.Checkpoints.FirstCheckpoint,
+                    "CheckpointInterval" => settings.Checkpoints.Interval,
+                    "CheckpointRequiredLead" => settings.Checkpoints.RequiredLead,
+                    "CheckpointAdditionalCpRate" => settings.Checkpoints.AdditionalCpRate,
                     _ => null
                 };
 

@@ -42,6 +42,9 @@ public sealed class TowerGoldUpgradeManager : IDisposable
         return levels.TryGetValue(data, out int level) ? level : 0;
     }
 
+    public void RestoreLevel(Tower tower, TowerGoldUpgradeData data, int level) =>
+        GetOrCreateLevels(tower)[data] = level;
+
     public float GetTotalFlatIncrease(Tower tower, TowerGoldUpgradeData data) =>
         data == null ? 0f : data.FlatIncreasePerLevel * GetLevel(tower, data);
 

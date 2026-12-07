@@ -26,6 +26,15 @@ public sealed class PlayerProgression
         RewardCountChanged?.Invoke(PendingRewardCount);
     }
 
+    public void RestoreProgress(int level, int experience)
+    {
+        Level = level;
+        CurrentExperience = experience;
+        PendingRewardCount = 0;
+        ProgressChanged?.Invoke(Level, CurrentExperience, RequiredExperience);
+        RewardCountChanged?.Invoke(PendingRewardCount);
+    }
+
     public void AddExperience(int amount)
     {
         if (amount <= 0)

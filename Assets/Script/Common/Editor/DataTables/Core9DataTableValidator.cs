@@ -577,7 +577,11 @@ namespace Core9.DataTables.Editor
                 ["Wave1SpawnIntervalOverride"] = 0d,
                 ["SpawnIntervalMultiplierPerWave"] = 0d,
                 ["MinimumSpawnInterval"] = 0d,
-                ["MaximumConsecutiveSameType"] = 1d
+                ["MaximumConsecutiveSameType"] = 1d,
+                ["FirstCheckpoint"] = 2d,
+                ["CheckpointInterval"] = 1d,
+                ["CheckpointRequiredLead"] = 1d,
+                ["CheckpointAdditionalCpRate"] = 0d
             };
 
             foreach (DataTableRow row in settings.Rows)
@@ -599,9 +603,13 @@ namespace Core9.DataTables.Editor
                     continue;
                 }
 
-                double maximum = setting == "SpawnIntervalMultiplierPerWave" ? 1d : double.MaxValue;
+                double maximum = setting is "SpawnIntervalMultiplierPerWave" or "CheckpointAdditionalCpRate"
+                    ? 1d : double.MaxValue;
+                bool isCheckpointInteger = setting is "FirstCheckpoint" or "CheckpointInterval" or "CheckpointRequiredLead";
+                if (isCheckpointInteger && (value != Math.Truncate(value) || value > int.MaxValue))
+                    AddError(issues, "WaveSettings", setting, "Value", "Value must be an integer.");
 
-                if (value < minimum || value > maximum)
+                if (!double.IsFinite(value) || value < minimum || value > maximum)
                     AddError(issues, "WaveSettings", setting, "Value", $"Value must be between {minimum} and {maximum}.");
             }
         }

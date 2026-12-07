@@ -94,6 +94,23 @@ public sealed class Laser : MonoBehaviour
         return _remainingTime > 0f;
     }
 
+    public WaveCheckpointLaser CaptureCheckpoint() => new()
+    {
+        Origin = new WaveCheckpointPoint(_origin), End = new WaveCheckpointPoint(_end),
+        BoundsMin = new WaveCheckpointPoint(new Vector3(_combatBounds.Left, _combatBounds.Bottom)),
+        BoundsMax = new WaveCheckpointPoint(new Vector3(_combatBounds.Right, _combatBounds.Top)),
+        Damage = _damage, Width = _width, Remaining = _remainingTime,
+        DamageInterval = _damageInterval, DamageTimer = _damageTimer
+    };
+
+    public void RestoreCheckpoint(WaveCheckpointLaser saved)
+    {
+        var bounds = new CombatBounds(saved.BoundsMin.X, saved.BoundsMax.X, saved.BoundsMin.Y, saved.BoundsMax.Y);
+        Initialize(saved.Origin.ToVector(), saved.End.ToVector(), bounds,
+            saved.Damage, saved.Width, saved.Remaining, saved.DamageInterval);
+        _damageTimer = saved.DamageTimer;
+    }
+
     public void Clear()
     {
         _origin = Vector3.zero;

@@ -9,6 +9,7 @@ public class Tower : MonoBehaviour, IDamageable
     private readonly TowerSlotEffectRuntime _slotEffectRuntime = new();
     private ITowerAttackEffect _attackEffect;
     private TowerSelectionVisual _selectionVisual;
+    public bool CheckpointCombatSuspended { private get; set; }
 
     public TowerHealth Health { get; private set; }
     public TowerStats Stats { get; private set; }
@@ -33,6 +34,9 @@ public class Tower : MonoBehaviour, IDamageable
 
     private void Update()
     {
+        if (CheckpointCombatSuspended)
+            return;
+
         Attack?.Update(transform.position, Time.deltaTime);
         _slotEffectRuntime.Update(Time.deltaTime);
     }
@@ -75,6 +79,10 @@ public class Tower : MonoBehaviour, IDamageable
     {
         _slotEffectRuntime.Bind(this, effects);
     }
+
+    public float[] CaptureSlotTimers() => _slotEffectRuntime.CaptureTimers();
+
+    public void RestoreSlotTimers(float[] timers) => _slotEffectRuntime.RestoreTimers(timers);
 
     public void RefreshAttackEffect()
     {

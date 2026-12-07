@@ -19,7 +19,7 @@ public sealed class GameEndFlowManager : IDisposable
     private readonly GameCombatCleanupService _combatCleanupService;
     private readonly GameTimePauseService _timePauseService;
     private readonly float _earlyExitPenaltyRate;
-    private readonly GameEndRunState _runState = new GameEndRunState();
+    private readonly GameEndRunState _runState;
 
     private GameRunSnapshot _currentSnapshot;
     private GameEndRewardSession _rewardSession;
@@ -41,7 +41,8 @@ public sealed class GameEndFlowManager : IDisposable
         IRewardedAdService rewardedAdService,
         GameCombatCleanupService combatCleanupService,
         GameTimePauseService timePauseService,
-        float earlyExitPenaltyRate = 0.2f)
+        float earlyExitPenaltyRate = 0.2f,
+        GameEndRunState runState = null)
     {
         _gameStateManager = gameStateManager ?? throw new ArgumentNullException(nameof(gameStateManager));
         _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
@@ -53,6 +54,7 @@ public sealed class GameEndFlowManager : IDisposable
         _combatCleanupService = combatCleanupService ??
             throw new ArgumentNullException(nameof(combatCleanupService));
         _timePauseService = timePauseService ?? throw new ArgumentNullException(nameof(timePauseService));
+        _runState = runState ?? new GameEndRunState();
         _earlyExitPenaltyRate = Math.Max(0f, Math.Min(1f, earlyExitPenaltyRate));
 
         _gameStateManager.StateChanged += HandleStateChanged;

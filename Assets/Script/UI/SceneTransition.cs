@@ -15,6 +15,7 @@ public sealed class SceneTransition : MonoBehaviour
     [SerializeField] private Image _fadeImage;
 
     private bool _isTransitioning;
+    private int _pendingBattleStartWave = 1;
 
     public static SceneTransition Instance { get; private set; }
     public bool IsTransitioning => _isTransitioning;
@@ -55,11 +56,25 @@ public sealed class SceneTransition : MonoBehaviour
         ApplyFadeColor();
     }
 
-    public bool TryLoadScene(string sceneName)
+    public bool TryLoadScene(string sceneName) => TryBeginTransition(sceneName, 1);
+
+    public bool TryLoadBattle(int startWave, WaveCheckpointSelection checkpoints) =>
+        checkpoints != null && checkpoints.CanStart(startWave) &&
+        TryBeginTransition(GameEndFlowManager.BattleSceneName, startWave);
+
+    public int ConsumeBattleStartWave()
+    {
+        int wave = _pendingBattleStartWave;
+        _pendingBattleStartWave = 1;
+        return wave;
+    }
+
+    private bool TryBeginTransition(string sceneName, int startWave)
     {
         if (!enabled || _isTransitioning || string.IsNullOrWhiteSpace(sceneName))
             return false;
 
+        _pendingBattleStartWave = startWave;
         _isTransitioning = true;
         SetInputBlocked(true);
         LoadSceneAsync(sceneName).Forget();
@@ -95,10 +110,12 @@ public sealed class SceneTransition : MonoBehaviour
         }
         catch (OperationCanceledException) when (destroyCancellationToken.IsCancellationRequested)
         {
+            _pendingBattleStartWave = 1;
             return;
         }
         catch (Exception exception)
         {
+            _pendingBattleStartWave = 1;
             Debug.LogException(exception, this);
 
             if (this == null || Instance != this)

@@ -9,6 +9,8 @@ public sealed class CoreSlotEnhancementRewardDefinition : RewardDefinition
     [SerializeField] private CoreSlotPatternData _pattern;
     [SerializeField] private List<CoreSlotEffectDefinition> _effects = new();
 
+    public IReadOnlyList<CoreSlotEffectDefinition> Effects => _effects;
+
     public override IReward CreateReward(RewardDependencies dependencies)
     {
         List<CoreSlotEffect> effects = new();

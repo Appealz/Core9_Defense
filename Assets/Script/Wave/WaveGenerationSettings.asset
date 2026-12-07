@@ -144,5 +144,10 @@ MonoBehaviour:
     _spawnIntervalMultiplierPerWave: 0.96
     _minimumSpawnInterval: 0.35
     _maximumConsecutiveSameType: 2
+  _checkpoints:
+    _firstCheckpoint: 10
+    _interval: 10
+    _requiredLead: 10
+    _additionalCpRate: 0.05
   _useFixedRandomSeed: 0
   _randomSeed: 9709

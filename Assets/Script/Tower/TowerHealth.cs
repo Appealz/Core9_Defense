@@ -47,6 +47,8 @@ public class TowerHealth
         CurrentHp = Math.Min(CurrentHp, MaxHp);
     }
 
+    public void RestoreHpRatio(float ratio) => CurrentHp = MaxHp * ratio;
+
     public bool Heal(float amount)
     {
         if (!IsAlive || amount <= 0f || CurrentHp >= MaxHp)

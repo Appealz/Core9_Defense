@@ -19,6 +19,11 @@ public class RewardSelectionManager
     private readonly System.Random _random;
     private readonly List<RewardData> _currentChoices = new();
     private bool _isApplying;
+    private readonly Dictionary<string, int> _appliedRewards = new(StringComparer.Ordinal);
+
+    public bool HasUnresolvedChoice => _isApplying || _currentChoices.Count > 0;
+    public int CheckpointRandomState => (_random as CheckpointRewardRandom)?.State ?? 0;
+    public IReadOnlyDictionary<string, int> AppliedRewards => _appliedRewards;
 
     public IReadOnlyList<RewardData> CurrentChoices => _currentChoices;
     public float SelectionTimeoutSeconds => _settings.SelectionTimeoutSeconds;
@@ -36,7 +41,7 @@ public class RewardSelectionManager
         if (!_settings.TryValidate(out string error))
             throw new ArgumentException(error, nameof(settings));
 
-        _random = random ?? new System.Random();
+        _random = random ?? new CheckpointRewardRandom();
     }
 
     public IReadOnlyList<RewardData> CreateChoices()
@@ -260,12 +265,29 @@ public class RewardSelectionManager
                 throw new InvalidOperationException($"Failed to apply reward: {rewardData.RewardName}");
 
             _currentChoices.Clear();
+            RecordReward(rewardData);
             return true;
         }
         finally
         {
             _isApplying = false;
         }
+    }
+
+    private void RecordReward(RewardData rewardData)
+    {
+        _appliedRewards.TryGetValue(rewardData.RewardId, out int count);
+        _appliedRewards[rewardData.RewardId] = count == int.MaxValue ? count : count + 1;
+    }
+
+    public void RestoreCheckpoint(WaveCheckpointLevel[] history, int randomState)
+    {
+        _appliedRewards.Clear();
+        foreach (WaveCheckpointLevel reward in history)
+            _appliedRewards.Add(reward.Id, reward.Level);
+
+        if (_random is CheckpointRewardRandom checkpointRandom)
+            checkpointRandom.State = randomState;
     }
 
     public bool TryGetAutomaticChoice(out RewardData rewardData)
@@ -324,6 +346,9 @@ public class RewardSelectionManager
         }
 
         bool isApplied = await reward.ApplyAsync();
+
+        if (isApplied)
+            RecordReward(rewardData);
 
         if (isApplied)
             Debug.Log($"[Combat Debug] Applied reward through the real reward path: {rewardData.RewardName}");

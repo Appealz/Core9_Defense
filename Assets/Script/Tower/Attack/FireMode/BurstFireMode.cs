@@ -10,6 +10,14 @@ public sealed class BurstFireMode : IFireMode
     private float _shotTimer;
 
     public bool IsFiring => _remainingShots > 0;
+    public int RemainingShots => _remainingShots;
+    public float ShotTimer => Math.Max(0f, _shotTimer);
+
+    public void RestoreCheckpoint(int shots, float timer)
+    {
+        _remainingShots = shots;
+        _shotTimer = timer;
+    }
 
     public BurstFireMode(int shotCount, float shotInterval, TowerUniqueModifiers uniqueModifiers)
     {

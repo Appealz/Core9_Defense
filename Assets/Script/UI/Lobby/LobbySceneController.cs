@@ -15,11 +15,14 @@ public sealed class LobbySceneController : MonoBehaviour
     [SerializeField] private LobbyOptionsView _optionsView;
     [SerializeField] private ExitConfirmationView _exitConfirmationView;
     [SerializeField] private LobbyBackInput _backInput;
+    [SerializeField] private GameStartData _gameStartData;
+    [SerializeField] private WaveStartView _waveStartView;
 
     private LobbyPresenter _lobbyPresenter;
     private UpgradePresenter _upgradePresenter;
     private LobbyOptionsPresenter _optionsPresenter;
     private LobbyExitPresenter _exitPresenter;
+    private WaveStartPresenter _waveStartPresenter;
     private PersistentCurrencyWallet _wallet;
     private PersistentUpgradeService _upgradeService;
 
@@ -57,10 +60,11 @@ public sealed class LobbySceneController : MonoBehaviour
 
         if (_lobbyView == null || !_lobbyView.IsConfigured || _upgradeView == null || _sceneTransition == null ||
             _optionsView == null || !_optionsView.IsConfigured ||
-            _exitConfirmationView == null || !_exitConfirmationView.IsConfigured || _backInput == null)
+            _exitConfirmationView == null || !_exitConfirmationView.IsConfigured || _backInput == null ||
+            _gameStartData == null || _gameStartData.Balance == null || _gameStartData.Rewards == null || _waveStartView == null || !_waveStartView.IsConfigured)
         {
             Debug.LogError(
-                "Lobby UI, options, exit confirmation, back input, and SceneTransition must be assigned from the Lobby scene.",
+                "Lobby UI, options, start wave, exit confirmation, back input, and SceneTransition must be assigned from the Lobby scene.",
                 this);
             enabled = false;
             return;
@@ -71,12 +75,13 @@ public sealed class LobbySceneController : MonoBehaviour
             _upgradeCatalog,
             _wallet,
             towerCatalog: _towerCatalog);
-        _lobbyPresenter = new LobbyPresenter(
-            _lobbyView,
-            _sceneTransition,
-            new CombatPowerService(_towerCatalog, _upgradeService),
-            _upgradeService,
-            new HighestWaveProgress(new PlayerPrefsHighestWaveStore()));
+        var highestWave = new HighestWaveProgress(new PlayerPrefsHighestWaveStore());
+        var combatPower = new CombatPowerService(_towerCatalog, _upgradeService);
+        _lobbyPresenter = new LobbyPresenter(_lobbyView, combatPower, _upgradeService, highestWave);
+        var checkpointSelection = new WaveCheckpointSelection(_gameStartData.Balance.WaveGeneration.Checkpoints,
+            highestWave, WaveCheckpointFileStore.ForAccount(), new WaveCheckpointCatalog(_gameStartData),
+            () => combatPower.TryGetRawAccountCombatPower(out double value) ? value : 0d);
+        _waveStartPresenter = new WaveStartPresenter(_waveStartView, checkpointSelection, _sceneTransition);
         _optionsPresenter = new LobbyOptionsPresenter(
             _optionsView,
             new UserAudioSettings());
@@ -93,6 +98,7 @@ public sealed class LobbySceneController : MonoBehaviour
             _wallet);
         _lobbyPresenter.UpgradeRequested += OpenUpgrade;
         _lobbyPresenter.OptionsRequested += OpenOptions;
+        _lobbyPresenter.PlayRequested += _waveStartPresenter.Show;
         _upgradePresenter.BackRequested += OpenLobby;
         OpenLobby();
     }
@@ -144,6 +150,9 @@ public sealed class LobbySceneController : MonoBehaviour
 
     private bool TryCloseTopmostLobbyContent()
     {
+        if (_waveStartPresenter != null && _waveStartPresenter.TryClose())
+            return true;
+
         if (_optionsPresenter != null && _optionsPresenter.TryClose())
             return true;
 
@@ -160,6 +169,7 @@ public sealed class LobbySceneController : MonoBehaviour
         {
             _lobbyPresenter.UpgradeRequested -= OpenUpgrade;
             _lobbyPresenter.OptionsRequested -= OpenOptions;
+            _lobbyPresenter.PlayRequested -= _waveStartPresenter.Show;
         }
 
         if (_upgradePresenter != null)
@@ -168,6 +178,7 @@ public sealed class LobbySceneController : MonoBehaviour
         _upgradePresenter?.Dispose();
         _optionsPresenter?.Dispose();
         _exitPresenter?.Dispose();
+        _waveStartPresenter?.Dispose();
         _lobbyPresenter?.Dispose();
     }
 }
