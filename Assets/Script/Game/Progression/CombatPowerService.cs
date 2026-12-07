@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public sealed class CombatPowerService
 {
@@ -34,22 +35,54 @@ public sealed class CombatPowerService
         TowerType towerType,
         out CombatPowerResult result)
     {
-        if (!_towerCatalog.TryGetTowerPart(towerType, out TowerPartData towerPart))
+        var coreModifiers = new TowerStatModifiers();
+        if (!_towerCatalog.TryGetTowerPart(towerType, out TowerPartData towerPart) ||
+            !TryLoadCoreModifiers(coreModifiers))
         {
             result = default;
             return false;
         }
 
-        var coreModifiers = new TowerStatModifiers();
-        var towerModifiers = new TowerStatModifiers();
+        return TryCalculateTowerCombatPower(towerPart, coreModifiers, out result);
+    }
 
+    public bool TryGetAccountCombatPower(out int displayValue)
+    {
+        displayValue = 0;
+        var coreModifiers = new TowerStatModifiers();
+        if (!TryLoadCoreModifiers(coreModifiers))
+            return false;
+
+        double total = 0d;
+        var countedTypes = new HashSet<TowerType>();
+        foreach (TowerPartData towerPart in _towerCatalog.TowerParts)
+        {
+            if (towerPart == null || !countedTypes.Add(towerPart.TowerType))
+                continue;
+
+            if (!TryCalculateTowerCombatPower(towerPart, coreModifiers, out CombatPowerResult result))
+                return false;
+
+            total += result.RawValue;
+        }
+
+        if (countedTypes.Count == 0)
+            return false;
+
+        displayValue = CombatPowerCalculator.RoundForDisplay(total / countedTypes.Count);
+        return true;
+    }
+
+    private bool TryLoadCoreModifiers(TowerStatModifiers modifiers) =>
+        _persistentUpgradeService.TryLoadModifiers(PermanentUpgradeTarget.Core, TowerType.Basic, modifiers);
+
+    private bool TryCalculateTowerCombatPower(
+        TowerPartData towerPart, TowerStatModifiers coreModifiers, out CombatPowerResult result)
+    {
+        var towerModifiers = new TowerStatModifiers();
         if (!_persistentUpgradeService.TryLoadModifiers(
-                PermanentUpgradeTarget.Core,
-                TowerType.Basic,
-                coreModifiers) ||
-            !_persistentUpgradeService.TryLoadModifiers(
                 PermanentUpgradeTarget.Tower,
-                towerType,
+                towerPart.TowerType,
                 towerModifiers))
         {
             result = default;

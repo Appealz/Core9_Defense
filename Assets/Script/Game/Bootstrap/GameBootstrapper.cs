@@ -42,6 +42,7 @@ public sealed class GameBootstrapper : SceneBootstrapper
     private TowerSelectionManager _towerSelectionManager;
     private TowerManager _towerManager;
     private GameManager _gameManager;
+    private HighestWaveProgress _highestWaveProgress;
     private GameEndPresenter _gameEndPresenter;
     private GameEndFlowManager _gameEndFlowManager;
     private GameTimePauseService _gameTimePauseService;
@@ -312,6 +313,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
             towerManager,
             preparationAutoSkipSetting);
         GameManager gameManager = _gameManager;
+        _highestWaveProgress = new HighestWaveProgress(new PlayerPrefsHighestWaveStore());
+        gameManager.WaveNumberChanged += _highestWaveProgress.RecordReachedWave;
 
         var gameEndRewardPolicy = new GameEndRewardPolicy(balanceCatalog.Economy);
         _runScoreCounter = new RunScoreCounter(enemyManager, gameEndRewardPolicy);
@@ -460,6 +463,8 @@ public sealed class GameBootstrapper : SceneBootstrapper
     {
         if (_towerManager != null && _gameManager != null)
             _towerManager.AllTowersDestroyed -= _gameManager.GameOver;
+        if (_gameManager != null && _highestWaveProgress != null)
+            _gameManager.WaveNumberChanged -= _highestWaveProgress.RecordReachedWave;
 
         _settingsPresenter?.Dispose();
         _gameSpeedPresenter?.Dispose();
