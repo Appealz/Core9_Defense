@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,8 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private Button _upgradeButton;
     [SerializeField] private Button _rankButton;
     [SerializeField] private Button _settingsButton;
+    [SerializeField] private TMP_Text _accountCombatPowerText;
+    [SerializeField] private TMP_Text _highestWaveText;
 
     private bool _initialized;
 
@@ -16,18 +19,25 @@ public sealed class LobbyView : MonoBehaviour
     public event Action UpgradeClicked;
     public event Action OptionsClicked;
 
+    public bool IsConfigured => _root != null && _playButton != null && _upgradeButton != null &&
+        _rankButton != null && _settingsButton != null && _accountCombatPowerText != null && _highestWaveText != null;
+
     public void Configure(
         GameObject root,
         Button playButton,
         Button upgradeButton,
         Button rankButton,
-        Button settingsButton)
+        Button settingsButton,
+        TMP_Text accountCombatPowerText,
+        TMP_Text highestWaveText)
     {
         _root = root;
         _playButton = playButton;
         _upgradeButton = upgradeButton;
         _rankButton = rankButton;
         _settingsButton = settingsButton;
+        _accountCombatPowerText = accountCombatPowerText;
+        _highestWaveText = highestWaveText;
     }
 
     public void Initialize()
@@ -40,8 +50,13 @@ public sealed class LobbyView : MonoBehaviour
         _upgradeButton.onClick.AddListener(() => UpgradeClicked?.Invoke());
         _settingsButton.onClick.AddListener(() => OptionsClicked?.Invoke());
 
-        // Rank is intentionally presentation-only for this milestone.
-        _rankButton.interactable = true;
+        _rankButton.interactable = false;
+    }
+
+    public void RenderProgress(int? accountCombatPower, int highestWave)
+    {
+        _accountCombatPowerText.text = accountCombatPower?.ToString("N0") ?? "—";
+        _highestWaveText.text = highestWave.ToString("N0");
     }
 
     public void SetVisible(bool visible)

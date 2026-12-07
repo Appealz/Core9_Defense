@@ -55,7 +55,7 @@ public sealed class LobbySceneController : MonoBehaviour
         if (SceneTransition.Instance != null)
             _sceneTransition = SceneTransition.Instance;
 
-        if (_lobbyView == null || _upgradeView == null || _sceneTransition == null ||
+        if (_lobbyView == null || !_lobbyView.IsConfigured || _upgradeView == null || _sceneTransition == null ||
             _optionsView == null || !_optionsView.IsConfigured ||
             _exitConfirmationView == null || !_exitConfirmationView.IsConfigured || _backInput == null)
         {
@@ -71,7 +71,12 @@ public sealed class LobbySceneController : MonoBehaviour
             _upgradeCatalog,
             _wallet,
             towerCatalog: _towerCatalog);
-        _lobbyPresenter = new LobbyPresenter(_lobbyView, _sceneTransition);
+        _lobbyPresenter = new LobbyPresenter(
+            _lobbyView,
+            _sceneTransition,
+            new CombatPowerService(_towerCatalog, _upgradeService),
+            _upgradeService,
+            new HighestWaveProgress(new PlayerPrefsHighestWaveStore()));
         _optionsPresenter = new LobbyOptionsPresenter(
             _optionsView,
             new UserAudioSettings());

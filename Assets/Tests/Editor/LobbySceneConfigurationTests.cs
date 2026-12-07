@@ -136,7 +136,7 @@ public sealed class LobbySceneConfigurationTests
         Assert.That(closeButton.transform.Find("Label").GetComponent<TMP_Text>().text, Is.EqualTo("CLOSE"));
         Assert.That(
             FindGameObject(scene, "SettingsButton").transform.Find("Label").GetComponent<TMP_Text>().text,
-            Is.EqualTo("OPTIONS"));
+            Is.EqualTo("Settings"));
 
         GameObject popupRoot = FindGameObject(scene, "ExitPopupRoot");
         GameObject dimBackground = FindGameObject(scene, "DimBackground");
